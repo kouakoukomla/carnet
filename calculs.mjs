@@ -164,10 +164,80 @@ export function joursTenus(donnees, annee) {
   return faits;
 }
 
+// ---------- objectifs d'une année ----------
+// Trois mesures : « nombre » (quantité ajoutée mois par mois), « etapes » (liste à cocher), « oui » (fait ou pas).
+export const MESURES = { nombre: "Un nombre à atteindre", etapes: "Des étapes à cocher", oui: "C’est fait ou pas" };
+export const STATUTS = { atteint: "Atteint", rythme: "Dans le rythme", retard: "En retard", cours: "En cours", avenir: "À venir", rate: "Non atteint" };
+export const annuels = (donnees, annee) =>
+  Object.entries(donnees.annuels?.[annee] ?? {})
+    .filter(([, o]) => typeof o?.texte === "string" && o.texte.trim() && MESURES[o.mesure])
+    .map(([id, o]) => ({ id, annee: String(annee), ...o }))
+    .sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0));
+export const etapes = (o) => Object.entries(o.etapes ?? {}).map(([id, e]) => ({ id, ...e })).sort((a, b) => a.ordre - b.ordre);
+// Repris du plan, un objectif « fait ou pas » n'a qu'une seule coche, partagée avec « À atteindre une fois ».
+export const partage = (donnees, o) => (o.mesure === "oui" && donnees.objectifs?.[o.source]?.rythme === "unique" ? donnees.objectifs[o.source] : null);
+export const atteintLe = (donnees, o) => (partage(donnees, o) ?? o).atteint;
+// Quantité faite jusqu'à un mois compris.
+export const quantite = (o, mois = "12") =>
+  Math.round(Object.entries(o.suivi ?? {}).reduce((s, [m, n]) => s + (m <= mois ? Number(n) || 0 : 0), 0) * 100) / 100;
+// Part du chemin faite, de 0 à 1, à une date donnée.
+export function avance(donnees, o, date = `${o.annee}-12-31`) {
+  if (o.mesure === "nombre") {
+    const a = date.slice(0, 4);
+    return a < o.annee ? 0 : Math.min(1, quantite(o, a > o.annee ? "12" : date.slice(5, 7)) / o.cible);
+  }
+  if (o.mesure === "etapes") {
+    const l = etapes(o);
+    return l.length ? l.filter((e) => e.fait && e.fait <= date).length / l.length : 0;
+  }
+  const quand = atteintLe(donnees, o);
+  return quand && quand <= date ? 1 : 0;
+}
+// Mois de l'année entièrement écoulés : le mois en cours n'est jamais compté comme un retard.
+export const moisFinis = (annee, jour) => (jour.slice(0, 4) > annee ? 12 : jour.slice(0, 4) < annee ? 0 : +jour.slice(5, 7) - 1);
+// Part du chemin prévue après n mois, à vitesse régulière du mois de départ au mois prévu.
+export function prevu(o, n) {
+  const debut = +(o.debut ?? 1), fin = +(o.fin ?? 12);
+  if (o.mesure === "oui") return n >= fin ? 1 : 0;
+  return Math.min(1, Math.max(0, (n - debut + 1) / (fin - debut + 1)));
+}
+export const total = (o) => (o.mesure === "nombre" ? o.cible : o.mesure === "etapes" ? etapes(o).length : 1);
+export function statut(donnees, o, jour) {
+  const part = avance(donnees, o);
+  if (part >= 1) return "atteint";
+  if (jour < `${o.annee}-01-01`) return "avenir";
+  if (jour > `${o.annee}-12-31`) return "rate";
+  const attendu = prevu(o, moisFinis(o.annee, jour));
+  if (attendu >= 1) return "retard";
+  if (o.mesure === "oui") return "cours";
+  return part * total(o) + 1e-9 >= Math.floor(attendu * total(o) + 1e-9) ? "rythme" : "retard";
+}
+// Ce que donnerait décembre (ou le mois prévu) en gardant la même vitesse. Il faut deux mois de recul.
+export function projection(o, jour) {
+  const n = moisFinis(o.annee, jour), debut = +(o.debut ?? 1), fin = +(o.fin ?? 12), passes = n - debut + 1;
+  if (o.mesure !== "nombre" || passes < 2 || n >= fin) return null;
+  return Math.max(quantite(o), Math.round((quantite(o, p2(n)) / passes) * (fin - debut + 1) * 10) / 10);
+}
+export function bilanDeLAnnee(donnees, annee, jour) {
+  const liste = annuels(donnees, annee), statuts = {};
+  for (const o of liste) statuts[statut(donnees, o, jour)] = (statuts[statut(donnees, o, jour)] ?? 0) + 1;
+  const moyenne = (f) => (liste.length ? liste.reduce((s, o) => s + f(o), 0) / liste.length : 0);
+  const n = moisFinis(annee, jour), enCoursDAnnee = jour.slice(0, 4) === String(annee);
+  return {
+    total: liste.length, atteints: statuts.atteint ?? 0, statuts, finis: n,
+    fait: moyenne((o) => avance(donnees, o)), attendu: moyenne((o) => prevu(o, n)),
+    // Une valeur par mois : prévue, et faite (null pour les mois à venir).
+    mois: MOIS.map((_, i) => ({
+      prevu: moyenne((o) => prevu(o, i + 1)),
+      fait: i < n || (enCoursDAnnee && i === n) ? moyenne((o) => avance(donnees, o, bornes("mois", `${annee}-${p2(i + 1)}-01`)[1])) : null,
+    })),
+  };
+}
+
 // ---------- modifications ----------
 // Une modification = un chemin dans les données et une valeur (null efface).
 // Deux pages ouvertes ne s'écrasent donc pas : chacune n'envoie que ce qu'elle change.
-const RUBRIQUES = new Set(["objectifs", "coches", "comptes", "priorites", "eloge", "bilans", "visions", "personnelle", "smart", "taches", "freins", "suivi"]);
+const RUBRIQUES = new Set(["objectifs", "coches", "comptes", "priorites", "eloge", "bilans", "visions", "personnelle", "smart", "taches", "freins", "suivi", "annuels"]);
 const INTERDITS = new Set(["__proto__", "prototype", "constructor"]);
 const CLE = /^[\p{L}\p{N}_-]{1,60}$/u;
 
@@ -192,6 +262,7 @@ export function verifier(operations) {
 // Une page restée ouverte peut viser un objectif supprimé ailleurs : on ne le recrée pas à moitié.
 export function perimee(donnees, { chemin: c, valeur }) {
   const visee = (c[0] === "objectifs" && c.length > 2) || (c[0] === "coches" && valeur !== null);
+  if (c[0] === "annuels" && c.length > 3) return !donnees.annuels?.[c[1]]?.[c[2]];
   return visee && !donnees.objectifs?.[c[1]];
 }
 export function appliquer(donnees, operations) {

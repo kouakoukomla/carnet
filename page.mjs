@@ -498,6 +498,285 @@ function vueCompte(cle) {
   ];
 }
 
+// ---------- Objectifs d'une année ----------
+const ouverts = new Set(); // objectifs dont le détail est déplié
+const annuel = (annee, id) => ({ id, annee, ...donnees.annuels[annee][id] });
+const pourcent = (x) => `${Math.floor(x * 100 + 1e-9)} %`;
+const pluriel = (n, un, des = `${un}s`) => `${nb(n)} ${n > 1 ? des : un}`;
+const p2 = (n) => String(n).padStart(2, "0");
+const MOIS_COURTS = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
+function vueObjectifs() {
+  const present = jour.slice(0, 4), suivante = String(+present + 1);
+  const remplies = Object.keys(donnees.annuels ?? {}).filter((a) => C.annuels(donnees, a).length);
+  const annee = (annees.objectifs ??= remplies.includes(present) || jour.slice(5, 7) !== "12" ? present : suivante);
+  const premiere = Math.min(+present, ...remplies.map(Number));
+  const liste = C.annuels(donnees, annee);
+  const choix = choisirAnnee("objectifs", Array.from({ length: +suivante - premiere + 1 }, (_, i) => String(premiere + i)), (a) => remplies.includes(a));
+  const groupes = [...comptesTries().map(([cle, c]) => [c.titre, liste.filter((o) => o.compte === cle)]), ["Autre", liste.filter((o) => !donnees.comptes[o.compte])]].filter(([, l]) => l.length);
+  return [
+    partie("objectifs", `Mes objectifs ${annee}`, {
+      nav: choix,
+      compter: liste.length ? () => { const b = C.bilanDeLAnnee(donnees, annee, jour); return { faits: b.atteints, total: b.total }; } : null,
+      dire: () => { const b = C.bilanDeLAnnee(donnees, annee, jour); return `${pluriel(b.atteints, "atteint")} sur ${b.total}`; },
+      aide: !liste.length && `Écrivez ce que vous voulez atteindre en ${annee}. La page suivra votre avancement et vous dira en décembre si c’est atteint.`,
+    }, liste.length > 0 && verdict(annee),
+    groupes.map(([titre, l]) => h("div.groupe", null, h("h3", null, titre), h("ul.lignes", null, l.map((o) => ligneAnnuelle(annee, o.id))))),
+    h("button.ajouter", { type: "button", "data-cle": "ajouter-annuel", onclick: () => ficheAnnuelle(annee) }, icone("plus"), `Ajouter un objectif ${annee}`),
+    reprendre(annee, liste)),
+    liste.length > 0 && partie("courbe", `Avancement de l’année ${annee}`, { aide: "Moyenne de tous vos objectifs, mois par mois." }, courbe(annee), chiffresDuMois(annee)),
+  ].filter(Boolean);
+}
+// Le verdict : combien d'objectifs atteints, dans le rythme, en retard.
+function verdict(annee) {
+  const boite = h("div.verdict");
+  vivant(() => {
+    const b = C.bilanDeLAnnee(donnees, annee, jour), present = jour.slice(0, 4);
+    const phrase = annee > present
+      ? `L’année ${annee} commence dans ${pluriel(Math.round((C.versDate(`${annee}-01-01`) - C.versDate(jour)) / 864e5), "jour")}. Le suivi démarre le 1er janvier.`
+      : annee < present
+        ? b.atteints === b.total ? `Année terminée : tous vos objectifs ${annee} sont atteints.` : `Année terminée : ${pluriel(b.atteints, "objectif atteint", "objectifs atteints")} sur ${b.total}.`
+        : `${pourcent(b.fait)} du chemin est fait.${b.finis ? ` Le rythme prévu à fin ${C.MOIS[b.finis - 1]} : ${pourcent(b.attendu)}.` : ""}`;
+    const montres = annee > present ? [["avenir", b.total]] : Object.keys(C.STATUTS).filter((s) => s === "atteint" || b.statuts[s]).map((s) => [s, b.statuts[s] ?? 0]);
+    boite.replaceChildren(
+      h("ul.scores", null, montres.map(([s, n]) => h("li", null, h("strong", null, String(n)), etiquette(s, s === "atteint" && n > 1 ? "Atteints" : s === "rate" && n > 1 ? "Non atteints" : C.STATUTS[s])))),
+      h("p", null, phrase),
+      annee === present && b.finis > 0 && b.atteints < b.total ? h("p.aide", null, "Sur chaque barre, le petit trait noir montre où vous devriez être.") : "");
+  });
+  return boite;
+}
+const etiquette = (s, texte = C.STATUTS[s]) => h("span.statut", { "data-statut": s }, texte);
+
+function ligneAnnuelle(annee, id) {
+  const o = annuel(annee, id), present = jour.slice(0, 4), cle = `${annee}/${id}`;
+  const petit = h("small"), trait = h("div.trait"), repere = h("span.repere"), etat = h("div.etat");
+  const detail = o.mesure === "nombre" ? moisParMois(annee, id) : o.mesure === "etapes" ? listeDEtapes(annee, id) : null;
+  const deplier = detail && h("button.lien", { type: "button", "data-cle": `detail/${cle}`, "aria-expanded": String(ouverts.has(cle)), onclick: () => {
+    if (!ouverts.delete(cle)) ouverts.add(cle);
+    deplier.setAttribute("aria-expanded", String(ouverts.has(cle)));
+    detail.hidden = !ouverts.has(cle);
+  } }, o.mesure === "nombre" ? "Mois par mois" : "Voir les étapes", h("span.cache", null, ` : ${o.texte}`));
+  if (detail) detail.hidden = !ouverts.has(cle);
+  const li = h("li.annuel", null,
+    h("div.annuel-tete", null, h("p.texte", null, o.texte, petit), etat,
+      h("button.modifier", { type: "button", "aria-label": `Modifier : ${o.texte}`, title: "Modifier", "data-cle": `modifier-annuel/${cle}`, onclick: () => ficheAnnuelle(annee, id) }, icone("crayon"))),
+    h("div.barre", null, trait, repere),
+    h("div.annuel-outils", null,
+      o.mesure === "nombre" && annee === present && compteurDuMois(annee, id),
+      o.mesure === "oui" && annee <= present && caseAnnuelle(annee, id),
+      deplier),
+    detail);
+  vivant(() => {
+    const x = annuel(annee, id), s = C.statut(donnees, x, jour), attendu = C.prevu(x, C.moisFinis(annee, jour)), part = C.avance(donnees, x);
+    trait.style.setProperty("--part", part);
+    repere.hidden = x.mesure === "oui" || s === "atteint" || attendu <= 0 || attendu >= 1;
+    repere.style.setProperty("--part", attendu);
+    repere.title = "Rythme prévu";
+    etat.replaceChildren(etiquette(s));
+    petit.textContent = fr(direAnnuel(x, s, attendu));
+  });
+  return li;
+}
+function direAnnuel(o, s, attendu) {
+  const fin = `fin ${C.MOIS[+(o.fin ?? 12) - 1]}`;
+  if (o.mesure === "oui") {
+    const quand = C.atteintLe(donnees, o);
+    return quand ? `Atteint le ${C.direJour(quand, { semaine: false })}` : `Prévu avant ${fin}`;
+  }
+  const n = o.mesure === "nombre" ? C.quantite(o) : C.etapes(o).filter((e) => e.fait).length;
+  const phrases = [`${nb(n)} sur ${o.mesure === "nombre" ? `${nb(o.cible)} ${o.unite ?? ""}`.trim() : pluriel(C.total(o), "étape")}, prévu avant ${fin}`];
+  if (s === "retard" && attendu < 1) phrases.push(`Rythme prévu à ce jour : ${nb(Math.floor(attendu * C.total(o) + 1e-9))}`);
+  const p = s === "retard" ? C.projection(o, jour) : null;
+  if (p !== null) phrases.push(`À cette vitesse : ${nb(p)} à ${fin}`);
+  return phrases.join(". ");
+}
+const noterMois = (annee, id, mois, n) =>
+  modifier([{ chemin: ["annuels", annee, id, "suivi", mois], valeur: n > 0 ? Math.round(n * 100) / 100 : null }]);
+const lireMois = (annee, id, mois) => Number(lire(["annuels", annee, id, "suivi", mois])) || 0;
+function saisieDuMois(annee, id, mois, cle) {
+  const { texte } = annuel(annee, id);
+  const e = h("input", { type: "number", min: 0, step: "any", inputmode: "decimal", "data-cle": `${cle}/${id}/${mois}`, "aria-label": `${C.majuscule(C.MOIS[+mois - 1])} : ${texte}`, onchange: () => noterMois(annee, id, mois, Number(e.value) || 0) });
+  return e;
+}
+function compteurDuMois(annee, id) {
+  const { texte, unite = "" } = annuel(annee, id), mois = jour.slice(5, 7), saisie = saisieDuMois(annee, id, mois, "ce-mois");
+  const pas = (n) => () => noterMois(annee, id, mois, lireMois(annee, id, mois) + n);
+  vivant(() => { saisie.value = lireMois(annee, id, mois); });
+  return h("div.compteur", null,
+    h("button", { type: "button", "aria-label": `Retirer 1 : ${texte}`, onclick: pas(-1) }, icone("moins")), saisie,
+    h("button", { type: "button", "aria-label": `Ajouter 1 : ${texte}`, onclick: pas(1) }, icone("plus")),
+    h("span", null, `${unite} en ${C.MOIS[+mois - 1]}`.trim()));
+}
+// Douze colonnes : ce qui a été fait chaque mois, à corriger directement sous la colonne.
+function moisParMois(annee, id) {
+  const cases = MOIS_COURTS.map((_, i) => {
+    const mois = p2(i + 1), ouvert = `${annee}-${mois}` <= jour.slice(0, 7), colonne = h("span.colonne");
+    const saisie = ouvert ? saisieDuMois(annee, id, mois, "mois") : h("span.a-venir", { title: "À venir" });
+    vivant(() => {
+      const n = lireMois(annee, id, mois), haut = Math.max(1e-9, ...Object.values(annuel(annee, id).suivi ?? {}).map(Number));
+      colonne.style.setProperty("--part", n / haut);
+      if (ouvert) saisie.value = n || "";
+    });
+    return h("li", { class: `${annee}-${mois}` === jour.slice(0, 7) && "auj" }, h("span.puits", null, colonne), saisie, h("span", { "aria-hidden": "true" }, MOIS_COURTS[i]));
+  });
+  return h("div.annuel-detail", null, h("p.aide", null, "Écrivez sous chaque mois ce que vous avez fait pendant ce mois."), h("ol.douze", null, cases));
+}
+function listeDEtapes(annee, id) {
+  const ouvert = annee <= jour.slice(0, 4);
+  return h("div.annuel-detail", null, h("ul.lignes", null, C.etapes(annuel(annee, id)).map((etape) => {
+    const chemin = ["annuels", annee, id, "etapes", etape.id], petit = h("small");
+    const e = h("input.case", { type: "checkbox", disabled: !ouvert, "aria-label": etape.texte, "data-cle": `etape/${id}/${etape.id}`, onchange: () => {
+      const { fait, ...reste } = lire(chemin);
+      modifier([{ chemin, valeur: e.checked ? { ...reste, fait: jour } : reste }]);
+    } });
+    const li = h("li.ligne", null, h("label", null, e, h("span.texte", null, etape.texte, petit)));
+    vivant(() => { const fait = lire(chemin)?.fait; e.checked = Boolean(fait); li.classList.toggle("fait", Boolean(fait)); petit.textContent = fait ? fr(`Fait le ${C.direJour(fait, { semaine: false })}`) : ""; });
+    return li;
+  })));
+}
+function caseAnnuelle(annee, id) {
+  const e = h("input.case", { type: "checkbox", "data-cle": `atteint/${id}`, "aria-label": `C’est atteint : ${annuel(annee, id).texte}`, onchange: () => {
+    const o = annuel(annee, id), valeur = e.checked ? jour : null;
+    modifier([...(C.partage(donnees, o) ? [{ chemin: ["objectifs", o.source, "atteint"], valeur }, { chemin: ["coches", o.source, "total"], valeur: e.checked ? 1 : null }] : []), { chemin: ["annuels", annee, id, "atteint"], valeur }]);
+  } });
+  vivant(() => { e.checked = Boolean(C.atteintLe(donnees, annuel(annee, id))); });
+  return h("label.c-est-fait", null, e, h("span", null, "C’est atteint"));
+}
+// Objectifs du plan pas encore atteints : un clic ouvre la fiche déjà remplie.
+function reprendre(annee, liste) {
+  const pris = new Set(liste.map((o) => o.source));
+  const reste = C.objectifs(donnees, (o) => !pris.has(o.id) && !o.fini && ((o.rythme === "unique" && !o.atteint) || o.rythme === "an"));
+  if (!reste.length) return null;
+  const e = h("details.reprendre", { open: ouverts.has("reprendre"), ontoggle: () => (e.open ? ouverts.add("reprendre") : ouverts.delete("reprendre")) },
+    h("summary", null, `Reprendre un objectif de mon plan (${reste.length})`),
+    h("ul.lignes.colonnes", null, reste.map((o) => h("li.ligne", null, h("button.reprise", { type: "button", "data-cle": `reprendre/${o.id}`, onclick: () => ficheAnnuelle(annee, null, { texte: o.texte, compte: o.compte, source: o.id, mesure: o.cible ? "nombre" : "oui", cible: o.cible, unite: o.unite, fin: o.echeance?.startsWith(annee) ? o.echeance.slice(5) : "12" }) },
+      icone("plus"), h("span.texte", null, o.texte, h("small", null, titreDuCompte(o.compte))))))));
+  return e;
+}
+function ficheAnnuelle(annee, id, modele = {}) {
+  const o = id ? annuel(annee, id) : { texte: "", compte: "spirituel", mesure: "nombre", fin: "12", ...modele };
+  const champ = (nom, ...e) => h("label.champ", null, h("span", null, nom), ...e);
+  const choix = (nom, options, valeur) => h("select", { name: nom, value: valeur }, options.map(([v, t]) => h("option", { value: v }, t)));
+  const texte = h("textarea", { name: "texte", required: true, rows: 2, maxlength: 500, value: o.texte });
+  const mesure = choix("mesure", Object.entries(C.MESURES), o.mesure);
+  const cible = h("input", { name: "cible", inputmode: "decimal", placeholder: "Exemple : 12", value: o.cible ? String(o.cible).replace(".", ",") : "" });
+  const lignes = h("textarea", { name: "etapes", rows: 4, placeholder: "Une étape par ligne", value: C.etapes(o).map((e) => e.texte).join("\n") });
+  const erreur = h("p.fiche-erreur", { role: "alert" });
+  const selon = { nombre: [champ("Combien ?", cible), champ("De quoi ?", h("input", { name: "unite", maxlength: 30, placeholder: "Exemple : livres", value: o.unite ?? "" }))], etapes: [champ("Mes étapes", lignes)] };
+  const suivreMesure = () => { for (const [m, l] of Object.entries(selon)) l.forEach((e) => { e.hidden = m !== mesure.value; }); erreur.textContent = ""; };
+  mesure.addEventListener("change", suivreMesure);
+  suivreMesure();
+  const debut = o.debut ?? (annee === jour.slice(0, 4) ? jour.slice(5, 7) : "01");
+  const fiche = $("#fiche");
+  const valider = (e) => {
+    e.preventDefault();
+    const f = new FormData(formulaire), v = (nom) => String(f.get(nom) ?? "").trim(), m = v("mesure");
+    if (!v("texte")) return texte.focus();
+    const n = Number(v("cible").replace(/\s/g, "").replace(",", ".")), noms = enLignes(lignes.value);
+    if (m === "nombre" && !(n > 0 && Number.isFinite(n))) { erreur.textContent = "Écrivez le nombre à atteindre, par exemple 12."; return cible.focus(); }
+    if (m === "etapes" && !noms.length) { erreur.textContent = "Écrivez au moins une étape."; return lignes.focus(); }
+    const anciennes = C.etapes(o), marque = Date.now().toString(36);
+    // Une étape dont le texte ne change pas garde sa coche.
+    const neuves = Object.fromEntries(noms.map((nom, i) => {
+      const k = anciennes.findIndex((x) => x.texte === nom), a = k < 0 ? null : anciennes.splice(k, 1)[0];
+      return [a?.id ?? `e${marque}${i}`, { texte: nom, ordre: i, ...(a?.fait && { fait: a.fait }) }];
+    }));
+    const neuf = { texte: v("texte").replace(/\s+/g, " "), compte: v("compte"), mesure: m, fin: v("fin"), debut: debut > v("fin") ? v("fin") : debut,
+      cible: m === "nombre" ? n : null, unite: m === "nombre" ? v("unite") || null : null, etapes: m === "etapes" ? neuves : null };
+    if (id) {
+      const operations = Object.entries(neuf).filter(([c, x]) => JSON.stringify(o[c] ?? null) !== JSON.stringify(x)).map(([c, valeur]) => ({ chemin: ["annuels", annee, id, c], valeur }));
+      if (operations.length) modifier(operations, { redessiner: true });
+    } else {
+      const valeur = Object.fromEntries(Object.entries({ ...neuf, source: o.source ?? null }).filter(([, x]) => x !== null));
+      valeur.ordre = Math.max(0, ...C.annuels(donnees, annee).map((x) => x.ordre ?? 0)) + 10;
+      modifier([{ chemin: ["annuels", annee, `a${marque}`], valeur }], { redessiner: true });
+      annoncer("Objectif ajouté.");
+    }
+    fiche.close();
+  };
+  const formulaire = h("form", { method: "dialog", onsubmit: valider },
+    h("h2", { id: "fiche-titre" }, id ? "Modifier l’objectif" : `Nouvel objectif ${annee}`),
+    champ("Mon objectif", texte),
+    h("div.champs", null,
+      champ("Compte", choix("compte", comptesTries().map(([cle, c]) => [cle, c.titre]), o.compte)),
+      champ("À atteindre avant la fin de", choix("fin", C.MOIS.map((nom, i) => [p2(i + 1), `${C.majuscule(nom)} ${annee}`]), o.fin ?? "12"))),
+    champ("Comment le mesurer ?", mesure),
+    h("div.champs", null, selon.nombre), selon.etapes, erreur,
+    h("div.actions", null,
+      h("button.bouton.plein", { type: "submit" }, "Enregistrer"),
+      h("button.bouton", { type: "button", onclick: () => fiche.close() }, "Annuler"),
+      id && h("button.lien.retirer", { type: "button", onclick: () => {
+        fiche.close();
+        const copie = structuredClone(donnees.annuels[annee][id]), chemin = ["annuels", annee, id];
+        modifier([{ chemin, valeur: null }], { redessiner: true });
+        annoncer("Objectif retiré.", "Annuler", () => modifier([{ chemin, valeur: copie }], { redessiner: true }));
+      } }, "Retirer cet objectif")));
+  fiche.replaceChildren(formulaire);
+  fiche.showModal();
+  if (!id) texte.focus();
+}
+// Courbe de l'année : le chemin fait, face au rythme prévu.
+function courbe(annee) {
+  const boite = h("div.courbe"), H = 280, haut = 14, bas = 30;
+  let largeurVue = 0, choisi = null;
+  const dessiner = () => {
+    const W = boite.clientWidth;
+    if (!W) return;
+    const { mois } = C.bilanDeLAnnee(donnees, annee, jour), gauche = 48, droite = 8;
+    const pas = (W - gauche - droite) / 12, x = (i) => gauche + pas * (i + 0.5), y = (v) => haut + (1 - v) * (H - haut - bas);
+    const s = svg("svg", { width: W, height: H, role: "img", tabindex: 0, "aria-label": `Avancement ${annee}. ${mois.filter((m) => m.fait !== null).map((m, i) => `${C.MOIS[i]} : ${pourcent(m.fait)}`).join(", ") || "Pas encore commencé"}.` });
+    const ecrire = (t, a, classe) => { const e = svg("text", { ...a, class: classe }); e.textContent = t; s.append(e); };
+    for (const v of [0, 0.5, 1]) {
+      s.append(svg("line", { x1: gauche, x2: W - droite, y1: y(v), y2: y(v), class: "grille" }));
+      ecrire(pourcent(v).replace(" ", "\u00a0"), { x: gauche - 8, y: y(v) + 5, "text-anchor": "end" }, "axe");
+    }
+    C.MOIS.forEach((nom, i) => ecrire(pas < 42 ? nom[0].toUpperCase() : MOIS_COURTS[i], { x: x(i), y: H - 6, "text-anchor": "middle" }, "axe"));
+    const trace = (cle) => mois.map((m, i) => [m[cle], i]).filter(([v]) => v !== null).map(([v, i], k) => `${k ? "L" : "M"}${x(i)} ${y(v)}`).join("");
+    s.append(svg("path", { d: trace("prevu"), class: "prevu" }), svg("path", { d: trace("fait") || "M0 0", class: "fait" }));
+    const dernier = mois.findLastIndex((m) => m.fait !== null);
+    if (dernier >= 0) {
+      s.append(svg("circle", { cx: x(dernier), cy: y(mois[dernier].fait), r: 5, class: "point" }));
+      ecrire(pourcent(mois[dernier].fait), { x: x(dernier) + (dernier > 9 ? -10 : 10), y: Math.max(haut + 12, y(mois[dernier].fait) + (mois[dernier].fait < 0.1 ? -10 : 5)), "text-anchor": dernier > 9 ? "end" : "start" }, "valeur");
+    }
+    const fil = svg("line", { y1: haut, y2: H - bas, class: "fil", visibility: "hidden" });
+    s.append(fil);
+    const bulle = h("div.bulle", { hidden: true });
+    const viser = (i) => {
+      choisi = i;
+      bulle.hidden = i === null;
+      fil.setAttribute("visibility", i === null ? "hidden" : "visible");
+      if (i === null) return;
+      fil.setAttribute("x1", x(i));
+      fil.setAttribute("x2", x(i));
+      bulle.replaceChildren(h("p", null, C.majuscule(`${C.MOIS[i]} ${annee}`)),
+        ...[["fait", "Fait", mois[i].fait], ["prevu", "Prévu", mois[i].prevu]].filter(([, , v]) => v !== null).map(([c, nom, v]) => h("p", null, h("i", { class: c }), h("strong", null, pourcent(v)), ` ${nom}`)));
+      bulle.style.left = `${Math.min(W - bulle.offsetWidth, Math.max(0, x(i) + (i > 7 ? -bulle.offsetWidth - 10 : 10)))}px`;
+    };
+    const versMois = (e) => viser(Math.min(11, Math.max(0, Math.floor((e.clientX - s.getBoundingClientRect().left - gauche) / pas))));
+    s.addEventListener("pointermove", versMois);
+    s.addEventListener("pointerdown", versMois);
+    s.addEventListener("pointerleave", () => viser(null));
+    s.addEventListener("focus", () => choisi === null && viser(Math.max(0, dernier)));
+    s.addEventListener("blur", () => viser(null));
+    s.addEventListener("keydown", (e) => {
+      const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!n) return;
+      e.preventDefault();
+      viser(Math.min(11, Math.max(0, (choisi ?? 0) + n)));
+    });
+    boite.replaceChildren(h("p.legende", null, h("span", null, h("i.fait"), "Chemin fait"), h("span", null, h("i.prevu"), "Rythme prévu")), h("div.dessin", null, s, bulle));
+  };
+  new ResizeObserver(() => { if (boite.clientWidth !== largeurVue) { largeurVue = boite.clientWidth; dessiner(); } }).observe(boite);
+  vivant(dessiner);
+  return boite;
+}
+function chiffresDuMois(annee) {
+  const corps = h("tbody");
+  vivant(() => corps.replaceChildren(...C.bilanDeLAnnee(donnees, annee, jour).mois.map((m, i) => h("tr", null, h("th", { scope: "row" }, C.majuscule(C.MOIS[i])), h("td", null, m.fait === null ? "À venir" : pourcent(m.fait)), h("td", null, pourcent(m.prevu))))));
+  return h("details.reprendre", null, h("summary", null, "Voir les chiffres"),
+    h("table.chiffres-mois", null, h("thead", null, h("tr", null, ["Mois", "Chemin fait", "Rythme prévu"].map((n) => h("th", { scope: "col" }, n)))), corps));
+}
+
 // ---------- Suivi mensuel ----------
 function vueSuivi() {
   const annee = (annees.suivi ??= jour.slice(0, 4));
@@ -597,7 +876,7 @@ function vuePriorites() {
 }
 
 // ---------- affichage ----------
-const VUES = { cocher: vueCocher, comptes: vueComptes, compte: vueCompte, suivi: vueSuivi, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
+const VUES = { cocher: vueCocher, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, suivi: vueSuivi, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
 function afficher() {
   viderSaisies();
   const [demande, detail] = location.hash.slice(1).split("/");

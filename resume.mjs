@@ -22,6 +22,17 @@ export function resume(donnees, maintenant = new Date()) {
   l.push(`Résumé du ${C.direJour(jour)}, à ${C.direHeure(maintenant)}. Il se met à jour tout seul à chaque coche.`);
   l.push("Pour cocher : icône **PLAN DE VIE** sur le Bureau du PC.");
 
+  for (const annee of [+jour.slice(0, 4), +jour.slice(0, 4) + 1].map(String)) {
+    const liste = C.annuels(donnees, annee);
+    if (!liste.length) continue;
+    l.push("", `## Objectifs ${annee} : ${C.bilanDeLAnnee(donnees, annee, jour).atteints} sur ${liste.length}`, "");
+    for (const o of liste) {
+      const n = o.mesure === "nombre" ? C.quantite(o) : C.etapes(o).filter((e) => e.fait).length;
+      const s = C.statut(donnees, o, jour);
+      case_(s === "atteint", `${o.texte} (${C.STATUTS[s].toLowerCase()}${o.mesure === "oui" ? "" : `, ${String(n).replace(".", ",")} sur ${String(C.total(o)).replace(".", ",")} ${o.mesure === "nombre" ? o.unite ?? "" : "étapes"}`.trimEnd()})`);
+    }
+  }
+
   section(C.majuscule(C.direJour(jour)), "jour");
   section(`Semaine ${C.direSemaine(jour)}`, "semaine");
   section(C.majuscule(C.direMois(jour.slice(0, 7))), "mois");
