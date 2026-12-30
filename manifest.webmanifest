@@ -1,0 +1,17 @@
+{
+ "name": "PLAN DE VIE",
+ "short_name": "PLAN DE VIE",
+ "lang": "fr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "icons": [
+  {
+   "src": "images/icone.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  }
+ ]
+}

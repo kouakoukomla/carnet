@@ -1,0 +1,229 @@
+// Règles communes à la page et au serveur : dates, périodes, coches, modifications.
+// Un jour s'écrit « 2026-12-30 », un mois « 2026-12 », une année « 2026 ».
+
+export const RYTHMES = {
+  jour: "Chaque jour",
+  semaine: "Chaque semaine",
+  mois: "Chaque mois",
+  an: "Chaque année",
+  unique: "À atteindre une fois",
+};
+export const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+
+const p2 = (n) => String(n).padStart(2, "0");
+
+// ---------- dates ----------
+export const cleDuJour = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+export const aujourdhui = () => cleDuJour(new Date());
+// À midi : un changement d'heure ne fait jamais glisser le jour.
+export function versDate(jour) {
+  const [a, m, j] = jour.split("-").map(Number);
+  return new Date(a, m - 1, j || 1, 12);
+}
+export function decaler(jour, n) {
+  const d = versDate(jour);
+  d.setDate(d.getDate() + n);
+  return cleDuJour(d);
+}
+export function decalerMois(mois, n) {
+  const [a, m] = mois.split("-").map(Number);
+  const d = new Date(a, m - 1 + n, 1, 12);
+  return `${d.getFullYear()}-${p2(d.getMonth() + 1)}`;
+}
+export const lundiDe = (jour) => decaler(jour, -((versDate(jour).getDay() + 6) % 7));
+export const joursDuMois = (annee, mois) => new Date(annee, mois, 0).getDate();
+export const joursDeLAnnee = (annee) => (new Date(annee, 1, 29).getMonth() === 1 ? 366 : 365);
+export function numeroDuJour(jour) {
+  const [a, m, j] = jour.split("-").map(Number);
+  let n = j;
+  for (let i = 1; i < m; i++) n += joursDuMois(a, i);
+  return n;
+}
+
+// ---------- écriture des dates ----------
+export const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const quantieme = (j) => (j === 1 ? "1er" : String(j));
+export function direJour(jour, { semaine = true, annee = true } = {}) {
+  const d = versDate(jour);
+  return [semaine && JOURS[d.getDay()], quantieme(d.getDate()), MOIS[d.getMonth()], annee && d.getFullYear()].filter(Boolean).join(" ");
+}
+export function direMois(mois) {
+  const [a, m] = mois.split("-").map(Number);
+  return `${MOIS[m - 1]} ${a}`;
+}
+export function direSemaine(jour) {
+  const lundi = lundiDe(jour), dimanche = decaler(lundi, 6);
+  const memeAnnee = lundi.slice(0, 4) === dimanche.slice(0, 4), memeMois = lundi.slice(0, 7) === dimanche.slice(0, 7);
+  const debut = memeMois ? quantieme(+lundi.slice(8)) : direJour(lundi, { semaine: false, annee: !memeAnnee });
+  return `du ${debut} au ${direJour(dimanche, { semaine: false })}`;
+}
+export const direHeure = (d) => `${d.getHours()} h ${p2(d.getMinutes())}`;
+
+// ---------- périodes ----------
+// Clé sous laquelle une coche est rangée. La semaine porte la date de son lundi.
+export function periode(rythme, jour) {
+  if (rythme === "jour") return jour;
+  if (rythme === "semaine") return `S${lundiDe(jour)}`;
+  if (rythme === "mois") return jour.slice(0, 7);
+  if (rythme === "an") return jour.slice(0, 4);
+  return "total";
+}
+export function bornes(rythme, jour) {
+  if (rythme === "semaine") return [lundiDe(jour), decaler(lundiDe(jour), 6)];
+  if (rythme === "mois") return [`${jour.slice(0, 7)}-01`, `${jour.slice(0, 7)}-${p2(joursDuMois(+jour.slice(0, 4), +jour.slice(5, 7)))}`];
+  if (rythme === "an") return [`${jour.slice(0, 4)}-01-01`, `${jour.slice(0, 4)}-12-31`];
+  return [jour, jour];
+}
+// Un jour de la période voisine : n = -1 pour la précédente, 1 pour la suivante.
+export function deplacer(rythme, jour, n) {
+  if (rythme === "semaine") return decaler(jour, 7 * n);
+  if (rythme === "mois") return `${decalerMois(jour.slice(0, 7), n)}-01`;
+  if (rythme === "an") return `${+jour.slice(0, 4) + n}-01-01`;
+  return decaler(jour, n);
+}
+
+// ---------- objectifs ----------
+export const valide = (o) => Boolean(o && typeof o.texte === "string" && o.texte.trim() && RYTHMES[o.rythme]);
+export function objectifs(donnees, filtre = () => true) {
+  return Object.entries(donnees.objectifs ?? {})
+    .filter(([, o]) => valide(o))
+    .map(([id, o]) => ({ id, ...o }))
+    .filter(filtre)
+    .sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0));
+}
+// Un engagement répété compte dès son début et jusqu'à ce qu'il soit retiré.
+export function enCours(o, jour) {
+  if (o.rythme === "unique") return false;
+  const [debut, fin] = bornes(o.rythme, jour);
+  return (!o.depuis || o.depuis <= fin) && (!o.fini || o.fini > debut);
+}
+export const nombre = (donnees, o, jour) => Number(donnees.coches?.[o.id]?.[periode(o.rythme, jour)]) || 0;
+export const estFait = (donnees, o, jour) =>
+  o.rythme === "unique" ? Boolean(o.atteint) : nombre(donnees, o, jour) >= (o.cible || 1);
+export const aTenir = (donnees, rythme, jour) => objectifs(donnees, (o) => o.rythme === rythme && enCours(o, jour));
+export function compte(donnees, rythme, jour) {
+  const liste = rythme === "unique" ? objectifs(donnees, (o) => o.rythme === "unique") : aTenir(donnees, rythme, jour);
+  return { faits: liste.filter((o) => estFait(donnees, o, jour)).length, total: liste.length };
+}
+export const datePassee = (o, jour) => o.rythme === "unique" && !o.atteint && Boolean(o.echeance) && o.echeance < jour.slice(0, 7);
+
+// Périodes tenues d'affilée. La période en cours ne casse rien tant qu'elle n'est pas finie.
+export function serie(donnees, o, jour) {
+  if (o.rythme === "unique") return 0;
+  let n = 0;
+  let j = bornes(o.rythme, jour)[0];
+  if (!estFait(donnees, o, j)) j = deplacer(o.rythme, j, -1);
+  while (estFait(donnees, o, j)) {
+    n++;
+    j = deplacer(o.rythme, j, -1);
+  }
+  return n;
+}
+
+// ---------- bilans chiffrés ----------
+// Premier jour suivi pour un rythme : avant lui, rien n'est compté comme manqué.
+export function debutDuSuivi(donnees, rythme) {
+  let premier = null;
+  for (const o of objectifs(donnees, (x) => x.rythme === rythme)) {
+    for (const [cle, n] of Object.entries(donnees.coches?.[o.id] ?? {})) {
+      if (!n) continue;
+      const jour = rythme === "semaine" ? cle.slice(1) : rythme === "mois" ? `${cle}-01` : cle;
+      if (/^\d{4}-\d\d-\d\d$/.test(jour) && (!premier || jour < premier)) premier = jour;
+    }
+  }
+  return premier;
+}
+// Ce qui a été tenu dans un mois. Une semaine compte dans le mois de son lundi.
+export function bilanDuMois(donnees, mois, jourPresent) {
+  const [debut, fin] = bornes("mois", `${mois}-01`);
+  const total = {};
+  for (const rythme of ["jour", "semaine", "mois"]) {
+    const depart = debutDuSuivi(donnees, rythme);
+    const somme = { faits: 0, total: 0 };
+    let j = rythme === "semaine" && lundiDe(debut) < debut ? decaler(lundiDe(debut), 7) : debut;
+    for (; depart && j <= fin && j <= jourPresent; j = deplacer(rythme, j, 1)) {
+      if (j < depart) continue;
+      const c = compte(donnees, rythme, j);
+      somme.faits += c.faits;
+      somme.total += c.total;
+    }
+    total[rythme] = somme;
+  }
+  return total;
+}
+// Part des engagements quotidiens tenus, jour par jour, pour une année.
+export function joursTenus(donnees, annee) {
+  const faits = new Map();
+  for (const o of objectifs(donnees, (x) => x.rythme === "jour")) {
+    for (const [cle, n] of Object.entries(donnees.coches?.[o.id] ?? {})) {
+      if (n >= (o.cible || 1) && cle.startsWith(`${annee}-`)) faits.set(cle, (faits.get(cle) ?? 0) + 1);
+    }
+  }
+  for (const [jour, n] of faits) faits.set(jour, { faits: n, total: Math.max(n, aTenir(donnees, "jour", jour).length) });
+  return faits;
+}
+
+// ---------- modifications ----------
+// Une modification = un chemin dans les données et une valeur (null efface).
+// Deux pages ouvertes ne s'écrasent donc pas : chacune n'envoie que ce qu'elle change.
+const RUBRIQUES = new Set(["objectifs", "coches", "comptes", "priorites", "eloge", "bilans", "visions", "personnelle", "smart", "taches", "freins", "suivi"]);
+const INTERDITS = new Set(["__proto__", "prototype", "constructor"]);
+const CLE = /^[\p{L}\p{N}_-]{1,60}$/u;
+
+function valeurSaine(v, profondeur = 0) {
+  if (v === null || typeof v === "string" || typeof v === "boolean" || Number.isFinite(v)) return true;
+  if (profondeur > 3 || typeof v !== "object") return false;
+  if (Array.isArray(v)) return v.every((x) => valeurSaine(x, profondeur + 1));
+  return Object.entries(v).every(([c, x]) => CLE.test(c) && !INTERDITS.has(c) && valeurSaine(x, profondeur + 1));
+}
+export function verifier(operations) {
+  if (!Array.isArray(operations) || !operations.length || operations.length > 200) return "liste de modifications illisible";
+  for (const op of operations) {
+    const c = op?.chemin;
+    if (!Array.isArray(c) || c.length < 2 || c.length > 5) return "chemin illisible";
+    if (!c.every((x) => typeof x === "string" && CLE.test(x) && !INTERDITS.has(x))) return "nom interdit dans le chemin";
+    if (!RUBRIQUES.has(c[0])) return `rubrique inconnue : ${c[0]}`;
+    if (!("valeur" in op) || !valeurSaine(op.valeur)) return "valeur illisible";
+    if (JSON.stringify(op.valeur).length > 40000) return "texte trop long";
+  }
+  return null;
+}
+// Une page restée ouverte peut viser un objectif supprimé ailleurs : on ne le recrée pas à moitié.
+export function perimee(donnees, { chemin: c, valeur }) {
+  const visee = (c[0] === "objectifs" && c.length > 2) || (c[0] === "coches" && valeur !== null);
+  return visee && !donnees.objectifs?.[c[1]];
+}
+export function appliquer(donnees, operations) {
+  for (const operation of operations) {
+    if (perimee(donnees, operation)) continue;
+    const { chemin, valeur } = operation;
+    let ici = donnees;
+    for (const cle of chemin.slice(0, -1)) {
+      if (typeof ici[cle] !== "object" || ici[cle] === null || Array.isArray(ici[cle])) {
+        if (valeur === null) { ici = null; break; }
+        ici[cle] = {};
+      }
+      ici = ici[cle];
+    }
+    if (!ici) continue;
+    if (valeur === null) delete ici[chemin.at(-1)];
+    else ici[chemin.at(-1)] = valeur;
+  }
+  return donnees;
+}
+
+// Réunit deux versions parties de la même base : chacune garde ce qu'elle a changé.
+// Si les deux ont changé la même chose, « ici » l'emporte.
+const simple = (v) => typeof v !== "object" || v === null || Array.isArray(v);
+export function fusionner(base, ici, la) {
+  const egal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (egal(ici, base)) return la;
+  if (egal(la, base) || egal(ici, la) || simple(ici) || simple(la)) return ici;
+  const b = simple(base) ? {} : base, resultat = {};
+  for (const cle of new Set([...Object.keys(ici), ...Object.keys(la)])) {
+    const v = fusionner(b[cle], ici[cle], la[cle]);
+    if (v !== undefined) resultat[cle] = v;
+  }
+  return resultat;
+}

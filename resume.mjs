@@ -1,0 +1,47 @@
+// Fabrique README.md : le résumé du plan, lisible sur github.com (téléphone compris) une fois connecté.
+import * as C from "./calculs.mjs";
+
+const uneLigne = (t) => t.replace(/\s+/g, " ").trim();
+
+export function resume(donnees, maintenant = new Date()) {
+  const jour = C.cleDuJour(maintenant);
+  const titres = donnees.comptes ?? {};
+  const l = [];
+  const case_ = (fait, texte) => l.push(`- [${fait ? "x" : " "}] ${uneLigne(texte)}`);
+  const section = (titre, rythme) => {
+    const { faits, total } = C.compte(donnees, rythme, jour);
+    if (!total) return;
+    l.push("", `## ${titre} : ${faits} sur ${total}`, "");
+    for (const o of C.aTenir(donnees, rythme, jour)) {
+      const n = C.nombre(donnees, o, jour);
+      case_(C.estFait(donnees, o, jour), o.texte + (o.cible ? ` : ${String(n).replace(".", ",")} sur ${o.cible}` : ""));
+    }
+  };
+
+  l.push("# PLAN DE VIE", "", "> Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse. (Psaume 90:12)", "");
+  l.push(`Résumé du ${C.direJour(jour)}, à ${C.direHeure(maintenant)}. Il se met à jour tout seul à chaque coche.`);
+  l.push("Pour cocher : icône **PLAN DE VIE** sur le Bureau du PC.");
+
+  section(C.majuscule(C.direJour(jour)), "jour");
+  section(`Semaine ${C.direSemaine(jour)}`, "semaine");
+  section(C.majuscule(C.direMois(jour.slice(0, 7))), "mois");
+  section(`Année ${jour.slice(0, 4)}`, "an");
+
+  const uniques = C.objectifs(donnees, (o) => o.rythme === "unique");
+  const atteints = uniques.filter((o) => o.atteint);
+  l.push("", `## À atteindre une fois : ${atteints.length} sur ${uniques.length}`);
+  for (const [cle, compte] of Object.entries(titres).sort((a, b) => a[1].ordre - b[1].ordre)) {
+    const liste = uniques.filter((o) => o.compte === cle);
+    if (!liste.length) continue;
+    l.push("", `### ${compte.titre}`, "");
+    for (const o of liste) {
+      const n = C.nombre(donnees, o, jour);
+      const suite = o.atteint ? ` (atteint le ${C.direJour(o.atteint, { semaine: false })})`
+        : [o.cible && ` : ${String(n).replace(".", ",")} sur ${o.cible}${o.unite ? ` ${o.unite}` : ""}`, o.echeance && `, prévu pour ${C.direMois(o.echeance)}`].filter(Boolean).join("");
+      case_(o.atteint, o.texte + suite);
+    }
+  }
+
+  l.push("", "---", "", "Dossier privé : le garder en **Private** dans les réglages GitHub. Toutes les coches et tous les textes sont dans `donnees.json`.", "");
+  return l.join("\n");
+}

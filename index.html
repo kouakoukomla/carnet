@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PLAN DE VIE</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="images/icone.png">
+  <link rel="icon" href="images/icone.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="page.mjs"></script>
+</head>
+<body>
+  <button class="aller" type="button" id="aller">Aller au contenu</button>
+  <header class="tete">
+    <h1><img src="images/titre.png" width="1400" height="187" alt="PLAN DE VIE"></h1>
+    <p class="sauvegarde" id="sauvegarde" role="status"></p>
+  </header>
+  <nav class="menu" id="menu" aria-label="Parties du plan">
+    <a href="#cocher">À cocher</a>
+    <a href="#comptes">Mes 9 comptes</a>
+    <a href="#suivi">Suivi mensuel</a>
+    <a href="#vision">Ma vision</a>
+    <a href="#bilans">Bilans</a>
+    <a href="#priorites">Priorités et éloge</a>
+  </nav>
+  <main id="vue" tabindex="-1"></main>
+  <footer class="pied"><p>All the glory to the Lord</p></footer>
+  <dialog class="fiche" id="fiche" aria-labelledby="fiche-titre"></dialog>
+  <div class="message" id="message" role="status"></div>
+</body>
+</html>
