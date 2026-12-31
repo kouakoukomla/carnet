@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=e842ae40ac";
-import * as L from "./liaison.mjs?v=e842ae40ac"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=63e32c7610";
+import * as L from "./liaison.mjs?v=63e32c7610"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -207,10 +207,17 @@ function partie(nom, titre, { compter, dire, nav, aide }, ...contenu) {
       chiffres.textContent = fr(dire ? dire() : `${faits} sur ${total}`);
     });
   }
-  return h(`section.partie.${nom}`, { id: `partie-${nom}` }, trait,
+  return h(`section.partie.${nom}`, { id: `partie-${nom}`, class: compter ? "suivie" : null }, trait,
     h("div.partie-tete", null, h("h2", null, titre), compter && chiffres, nav),
     aide && h("p.aide", null, aide), ...contenu);
 }
+// Titre d'un groupe d'objectifs, avec le nombre de cases cochées.
+function teteDeGroupe(niveau, titre, compter) {
+  const compte = h("span.chiffres");
+  vivant(() => { const [faits, total] = compter(); compte.textContent = fr(`${faits} sur ${total}`); });
+  return h(`${niveau}.tete-groupe`, null, titre, compte);
+}
+const faitsParmi = (l, j) => () => [l.filter((o) => C.estFait(donnees, objet(o.id), j)).length, l.length];
 const NOMS_PERIODE = { semaine: ["semaine", "Revenir à cette semaine"], mois: ["mois", "Revenir à ce mois-ci"], an: ["année", "Revenir à cette année"] };
 function navPeriode(rythme) {
   const [nom, retour] = NOMS_PERIODE[rythme];
@@ -247,12 +254,15 @@ function maSemaine() {
     vivant(() => { petit.textContent = fr(details(objet(o.id), actuelle ? jour : lundi, false)); });
     return h("tr", { role: "row" }, h("th", { scope: "row", role: "rowheader" }, h("span.texte", null, o.texte, petit), boutonModifier(o.id)), ...cellules);
   };
+  const entre = (l, texte) => l.length > 0 && h("tr.entre", { role: "row" }, h("th", { scope: "colgroup", role: "columnheader", colspan: 8 }, texte));
   const table = h("table.semaine", { role: "table" },
     h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, h("th", { scope: "col", role: "columnheader" }, h("span.cache", null, "Objectif")),
       jours.map((j, i) => h("th", { scope: "col", role: "columnheader", class: j === jour && "auj" }, JOURS_COURTS[i], h("strong", null, String(+j.slice(8))))))),
     h("tbody", { role: "rowgroup" },
+      entre(quotidiens, "Chaque jour"),
       quotidiens.map((o) => rang(o, jours.map((j, i) => h("td", { role: "cell", class: j === jour && "auj", "data-jour": `${JOURS_COURTS[i]}\n${+j.slice(8)}` },
         j > jour || !C.enCours(o, j) ? h("span.pas-encore") : caseDe(o.id, j, `${o.texte}, ${C.direJour(j)}`))))),
+      entre(hebdos, "Chaque semaine"),
       hebdos.map((o) => rang(o, h("td.large", { role: "cell", colspan: 7 }, h("label", null, caseDe(o.id, lundi, `${o.texte}, ${actuelle ? "cette semaine" : `semaine ${C.direSemaine(lundi)}`}`), h("span", null, actuelle ? "Fait cette semaine" : "Fait cette semaine-là")))))));
 
   return partie("semaine", actuelle ? "Cette semaine" : `Semaine ${C.direSemaine(lundi)}`, {
@@ -260,7 +270,7 @@ function maSemaine() {
     dire: () => { const a = compterJours(), b = compterSemaine(); return `${actuelle ? "Aujourd’hui" : "Jours"} : ${a.faits} sur ${a.total}. Semaine : ${b.faits} sur ${b.total}.`; },
     nav: navPeriode("semaine"),
     aide: actuelle && "Cochez la case du jour quand c’est fait. Tout s’enregistre seul.",
-  }, table, boutonAjouter({ rythme: "jour" }));
+  }, h("div.cadre", null, table), boutonAjouter({ rythme: "jour" }));
 }
 function monMois() {
   const liste = C.aTenir(donnees, "mois", vus.mois);
@@ -270,13 +280,13 @@ function monMois() {
     compter: () => C.compte(donnees, "mois", vus.mois),
     nav: navPeriode("mois"),
     aide: "Cochez ce que vous avez tenu dans le mois.",
-  }, h("div.colonnes", null, groupes.map(([titre, l]) => h("div.groupe", null, h("h3", null, titre), h("ul.lignes", null, l.map((o) => ligne(o.id, vus.mois)))))),
+  }, h("div.colonnes", null, groupes.map(([titre, l]) => h("div.groupe.cadre", null, teteDeGroupe("h3", titre, faitsParmi(l, vus.mois)), h("ul.lignes", null, l.map((o) => ligne(o.id, vus.mois)))))),
   boutonAjouter({ rythme: "mois" }));
 }
 function monAnnee() {
   const annee = vus.an.slice(0, 4);
   return partie("annee", annee === jour.slice(0, 4) ? `Cette année, ${annee}` : `Année ${annee}`, { compter: () => C.compte(donnees, "an", vus.an), nav: navPeriode("an") },
-    h("ul.lignes.colonnes", null, C.aTenir(donnees, "an", vus.an).map((o) => ligne(o.id, vus.an, { avecCompte: true }))),
+    h("div.cadre", null, h("ul.lignes.colonnes", null, C.aTenir(donnees, "an", vus.an).map((o) => ligne(o.id, vus.an, { avecCompte: true })))),
     boutonAjouter({ rythme: "an" }));
 }
 function uneFois() {
@@ -289,7 +299,7 @@ function uneFois() {
     ["Atteints", tous.filter((o) => o.atteint).sort((a, b) => b.atteint.localeCompare(a.atteint))],
   ].filter(([, l]) => l.length);
   return partie("unefois", "À atteindre une fois", { compter: () => C.compte(donnees, "unique", jour) },
-    groupes.map(([titre, l, aide]) => h("div.bande", null, h("h3", null, `${titre} (${l.length})`), aide && h("p.aide", null, aide), h("ul.lignes.colonnes", null, l.map((o) => ligne(o.id, jour, { avecCompte: true }))))),
+    groupes.map(([titre, l, aide]) => h("div.bande.cadre", { class: titre === "À vérifier" ? "a-verifier" : null }, h("h3.tete-groupe", null, titre, h("span.chiffres", null, String(l.length))), aide && h("p.aide", null, aide), h("ul.lignes.colonnes", null, l.map((o) => ligne(o.id, jour, { avecCompte: true }))))),
     boutonAjouter({ rythme: "unique" }));
 }
 
@@ -391,7 +401,7 @@ function miseEnForme(lignes, liste) {
       const ton = /am[ée]liorer|n[ée]gati|manqu/i.test(texte) ? "revoir" : /^bon|positi|r[ée]ussi/i.test(texte) ? "bien" : null;
       parties.push(h("p.sous-tete", { "data-ton": ton }, texte));
       ul = null;
-    } else if (genre === "texte" && !liste) {
+    } else if (genre === "texte" && !liste && !parties.some((p) => p.matches(".sous-tete"))) {
       parties.push(h("p", null, cle && h("strong", null, `${cle} : `), texte));
       ul = null;
     } else {
@@ -475,12 +485,12 @@ function vueCompte(cle) {
       h("div.citations", null, c.citations.map((x) => h("blockquote", null, h("p", null, `« ${x.texte} »`), h("cite", null, x.auteur)))),
       h("div.deux", null,
         h("div", null, h("h3", null, "Déclaration d’objectif"),
-          groupes.map(([nom, l]) => h("div.groupe", null, h("h4", null, nom), h("ul.lignes", null, l.map((o) => ligne(o.id, jour))))),
+          groupes.map(([nom, l]) => h("div.groupe.cadre", null, teteDeGroupe("h4", nom, faitsParmi(l, jour)), h("ul.lignes", null, l.map((o) => ligne(o.id, jour))))),
           boutonAjouter({ compte: cle, rythme: "unique" })),
         h("div.cote", null,
-          bloc([...base, "avenir"], { titre: "Comment j’imagine mon avenir" }),
-          bloc([...base, "realite"], { titre: "Réalité actuelle" }),
-          bloc([...base, "engagement"], { titre: "Engagements précis", liste: false })))),
+          bloc([...base, "avenir"], { titre: "Comment j’imagine mon avenir", classe: "carte" }),
+          bloc([...base, "realite"], { titre: "Réalité actuelle", classe: "carte" }),
+          bloc([...base, "engagement"], { titre: "Engagements précis", liste: false, classe: "carte" })))),
     h("nav.voisins", { "aria-label": "Autres comptes" }, [-1, 1].map((n) => { const [v, x] = voisin(n); return h("a", { href: `#compte/${v}` }, n < 0 && icone("gauche"), h("span", null, `${x.ordre}. ${x.titre}`), n > 0 && icone("droite")); })),
   ];
 }
@@ -508,7 +518,7 @@ function vueObjectifs() {
       dire: () => { const b = C.bilanDeLAnnee(donnees, annee, jour); return `${pluriel(b.atteints, "atteint")} sur ${b.total}`; },
       aide: !liste.length && `Écrivez ce que vous voulez atteindre en ${annee}. La page suivra votre avancement et vous dira en décembre si c’est atteint.`,
     }, liste.length > 0 && verdict(annee),
-    groupes.map(([titre, l]) => h("div.groupe", null, h("h3", null, titre), h("ul.lignes", null, l.map((o) => ligneAnnuelle(annee, o.id))))),
+    groupes.map(([titre, l]) => h("div.groupe.cadre", null, h("h3.tete-groupe", null, titre, h("span.chiffres", null, pluriel(l.length, "objectif"))), h("ul.lignes", null, l.map((o) => ligneAnnuelle(annee, o.id))))),
     h("button.ajouter", { type: "button", "data-cle": "ajouter-annuel", onclick: () => ficheAnnuelle(annee) }, icone("plus"), `Ajouter un objectif ${annee}`),
     reprendre(annee, liste)),
     liste.length > 0 && partie("courbe", `Avancement de l’année ${annee}`, { aide: "Moyenne de tous vos objectifs, mois par mois." }, courbe(annee), chiffresDuMois(annee)),
@@ -790,7 +800,7 @@ function vueSuivi() {
       h("tbody", { role: "rowgroup" }, C.MOIS.map((nom, m) => {
         const mois = `${annee}-${String(m + 1).padStart(2, "0")}`;
         return h("tr", { role: "row", class: mois === jour.slice(0, 7) && "auj" }, h("th", { scope: "row", role: "rowheader" }, C.majuscule(nom)), h("td", { role: "cell", "data-nom": "Tenu" }, tenu(mois)),
-          colonnes.map(([cle, n]) => h("td", { role: "cell", "data-nom": n }, zone(["suivi", annee, mois.slice(5), cle], { nom: `${n}, ${nom} ${annee}`, rangs: 2 }))));
+          colonnes.map(([cle, n]) => h("td", { role: "cell", "data-nom": n }, bloc(["suivi", annee, mois.slice(5), cle], { titre: null, nom: `${n}, ${nom} ${annee}`, indice: "Écrire ici", liste: false, classe: "discret" }))));
       }))));
 }
 
@@ -814,7 +824,7 @@ function taches() {
   };
   return h("div.urgences", null, URGENCES.map(([genre, nom]) => {
     const champ = h("input", { name: "tache", maxlength: 300, autocomplete: "off", "aria-label": `Nouvelle tâche, ${nom.toLowerCase()}`, placeholder: "Nouvelle tâche", "data-cle": `nouvelle/${genre}` });
-    return h("div.urgence", null, h("h3", null, nom), h("ul.lignes", null, liste(genre).map(tache)),
+    return h("div.urgence", { "data-genre": genre }, h("h3", null, nom), h("ul.lignes", null, liste(genre).map(tache)),
       h("form", { onsubmit: (e) => {
         e.preventDefault();
         const texte = champ.value.trim();
@@ -825,10 +835,10 @@ function taches() {
 function vueVision() {
   return [
     partie("personnelle", "Ma vision personnelle", { aide: `${donnees.prenom ? `${donnees.prenom}, voici` : "Voici"} ce que tu dois devenir :` },
-      h("div.plans", null, PLANS.map(([cle, nom], i) => bloc(["personnelle", cle], { titre: `${i + 1}. Sur le plan ${nom}` })))),
-    partie("smart", "Mes objectifs SMART", {}, tableau("smart", "Objectifs SMART", [["objectif", "Objectif"], ["specifique", "Spécifique"], ["mesurable", "Mesurable"], ["atteignable", "Atteignable"], ["realiste", "Réaliste"], ["temporel", "Temporel"]])),
+      h("div.plans", null, PLANS.map(([cle, nom], i) => bloc(["personnelle", cle], { titre: numerote(`${i + 1}. Sur le plan ${nom}`), nom: `Sur le plan ${nom}`, classe: "carte" })))),
+    partie("smart", "Mes objectifs SMART", {}, tableau("smart", "Objectifs SMART", [["objectif", "Objectif"], ["specifique", "Spécifique"], ["mesurable", "Mesurable"], ["atteignable", "Atteignable"], ["realiste", "Réaliste"], ["temporel", "Temporel"]], true)),
     partie("taches", "Classement des tâches", { aide: "Selon l’urgence et l’importance." }, taches()),
-    partie("freins", "Les freins et solutions", {}, tableau("freins", "Les freins et solutions", [["objectif", "Objectif"], ["obstacle", "Obstacle possible"], ["solution", "Solution"]])),
+    partie("freins", "Les freins et solutions", {}, tableau("freins", "Les freins et solutions", [["objectif", "Objectif"], ["obstacle", "Obstacle possible"], ["solution", "Solution"]], true)),
   ];
 }
 
@@ -845,9 +855,9 @@ function vueBilans() {
   return [
     partie("bilan", `Bilan ${a}`, { nav: choisirAnnee("bilans", anneesBilan, plein("bilans")) },
       h("div.bilan", null, DOMAINES.map(([cle, nom]) => h("div.rangee", null, h("h3", null, nom),
-        [["reussites", `Réussites en ${a}`], ["defis", "Défis rencontrés"], ["lecons", "Leçons apprises"]].map(([c, titre]) => bloc(["bilans", a, cle, c], { titre, niveau: "h4", nom: `${titre}, ${nom}` })))))),
+        [["reussites", `Réussites en ${a}`], ["defis", "Défis rencontrés"], ["lecons", "Leçons apprises"]].map(([c, titre]) => bloc(["bilans", a, cle, c], { titre, niveau: "h4", nom: `${titre}, ${nom}`, classe: c })))))),
     partie("ideal", `Ma vision idéale pour ${v}`, { nav: choisirAnnee("visions", anneesVision, plein("visions")) },
-      h("div.plans", null, IDEAUX.map(([cle, nom]) => bloc(["visions", v, cle], { titre: nom })))),
+      h("div.plans", null, IDEAUX.map(([cle, nom]) => bloc(["visions", v, cle], { titre: nom, classe: "carte" })))),
   ];
 }
 
@@ -858,7 +868,7 @@ function vuePriorites() {
   return [
     partie("mes-priorites", "Mes priorités", { aide: "Ce qui compte le plus pour moi…" }, priorites),
     partie("mon-eloge", "Éloge funèbre", { aide: "Ce dont je veux qu’on se souvienne à mon sujet…" },
-      h("div.eloge", null, Object.entries(donnees.eloge).sort((a, b) => a[1].ordre - b[1].ordre).map(([cle, e]) => bloc(["eloge", cle, "texte"], { titre: `${e.ordre}. ${e.titre}`, liste: false })))),
+      h("div.eloge", null, Object.entries(donnees.eloge).sort((a, b) => a[1].ordre - b[1].ordre).map(([cle, e]) => bloc(["eloge", cle, "texte"], { titre: numerote(`${e.ordre}. ${e.titre}`), nom: e.titre, liste: false, classe: "carte" })))),
   ];
 }
 

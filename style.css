@@ -79,7 +79,7 @@ main:focus { outline: none; }
 
 /* ---------- parties ---------- */
 .partie { padding-top: clamp(2.5rem, 6vw, 4.25rem); scroll-margin-top: 1rem; }
-.trait { --part: 0; display: block; height: 5px; background: linear-gradient(var(--vie), var(--vie)) left / calc(var(--part) * 100%) 100% no-repeat var(--encre); transition: background-size .35s cubic-bezier(.2, .7, .2, 1); }
+.trait { --part: 0; display: block; height: 7px; background: linear-gradient(var(--vie), var(--vie)) left / calc(var(--part) * 100%) 100% no-repeat #e3e4f3; transition: background-size .35s cubic-bezier(.2, .7, .2, 1); }
 .partie-tete { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; padding: .9rem 0 .35rem; }
 .partie-tete h2 { margin-right: auto; }
 .chiffres { color: var(--gris); }
@@ -322,9 +322,9 @@ textarea, .champ input, .champ select { border-radius: var(--rayon); }
 .trait { border-radius: 5px; }
 
 /* ---------- plan familial ---------- */
-.famille .partie > .trait { height: 3px; background: linear-gradient(var(--vie), var(--vie)) left / 5rem 100% no-repeat var(--filet); }
-.famille .partie-tete { padding-bottom: .75rem; }
-.famille .partie-tete h2 { font-weight: 700; }
+.partie:not(.suivie) > .trait { height: 3px; background: linear-gradient(var(--vie), var(--vie)) left / 5rem 100% no-repeat var(--filet); }
+.partie-tete { padding-bottom: .75rem; }
+.partie-tete h2 { font-weight: 700; }
 .visions { padding-top: .25rem; gap: 1.25rem; }
 .visions .bloc { padding: clamp(1.25rem, 3vw, 2rem); border-radius: 1rem; background: var(--vie); color: #fff; }
 .visions .bloc + .bloc { background: var(--encre); }
@@ -341,7 +341,7 @@ textarea, .champ input, .champ select { border-radius: var(--rayon); }
 .projets .bloc li::before { content: counter(projet); position: static; display: block; font-size: 2.4rem; line-height: 1; padding-bottom: .5rem; }
 .famille .groupe { padding-top: .25rem; }
 .famille .groupe > .bloc-tete h3 { font-size: 1.45rem; }
-.famille .plans:not(.visions) { align-items: stretch; gap: 1.25rem; padding-top: .75rem; }
+.plans:not(.visions) { align-items: stretch; gap: 1.25rem; padding-top: .75rem; }
 .famille .plans.domaines { padding-top: 1.75rem; margin-top: 1.75rem; }
 .carte { padding: 1.25rem 1.4rem 1.35rem; border: 1px solid var(--filet); border-radius: 1rem; }
 .carte > .bloc-tete { gap: .35rem 1rem; }
@@ -351,7 +351,7 @@ textarea, .champ input, .champ select { border-radius: var(--rayon); }
 .carte:has(small) > .bloc-tete > h4 { position: relative; }
 .numero-titre { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; margin-right: .6rem; border-radius: 50%; background: var(--vie); color: #fff; font-size: 1.05rem; line-height: 1; vertical-align: .05em; }
 .questions small { padding-top: .4rem; }
-.questions .carte:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.plans > .carte:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .vide textarea { border: 1px dashed #8d8c98; background: #fbfbfe; }
 .discret { display: flex; flex-direction: column-reverse; align-items: start; }
 .discret > .lecture, .discret > textarea { width: 100%; }
@@ -376,13 +376,98 @@ textarea, .champ input, .champ select { border-radius: var(--rayon); }
 .point > .bloc { grid-column: 1 / -1; margin: 0 0 1.1rem 3.25rem; }
 .point > .bloc:not(.vide) { padding-left: 1rem; border-left: 3px solid var(--vie); }
 
+/* ---------- plan de vie ---------- */
+.verset { max-width: none; padding: clamp(1.25rem, 3vw, 2rem); border-radius: 1rem; background: var(--vie); color: #fff; }
+.verset p { max-width: 44rem; font-size: clamp(1.3rem, 1.1rem + .7vw, 1.6rem); }
+.verset cite { display: block; margin-top: .6rem; color: #fff; }
+.jour + .partie { padding-top: clamp(2rem, 4vw, 3rem); }
+.cadre { padding: 1.25rem 1.4rem .6rem; border: 1px solid var(--filet); border-radius: 1rem; }
+.cadre .lignes { border-top: 0; }
+.cadre .lignes:not(.colonnes) > li:last-child { border-bottom: 0; }
+.tete-groupe { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; color: var(--vie-fonce); }
+.tete-groupe .chiffres { flex: none; font-size: 1rem; font-weight: 400; }
+.a-verifier .tete-groupe { color: var(--alerte); }
+.colonnes > .cadre { break-inside: avoid; margin-bottom: 1.25rem; }
+div.colonnes { column-gap: 1.25rem; }
+.bande, .objectifs > .groupe { margin-top: 1.25rem; }
+.deux .groupe { margin-top: 1rem; }
+.partie > .cadre:first-of-type { margin-top: .5rem; }
+.semaine tr:last-child { border-bottom: 0; }
+.semaine td:nth-child(2), .semaine thead th:nth-child(2) { border-left: 0; }
+.semaine thead .auj { border-radius: .6rem .6rem 0 0; }
+.semaine .entre { border-bottom: 0; }
+.semaine .entre th { display: table-cell; padding: 1.1rem 0 .35rem; color: var(--vie-fonce); font-size: 1.2rem; font-weight: 700; }
+
+.verdict { margin-top: .5rem; padding: 1.25rem 1.4rem; border-radius: 1rem; background: var(--vie-pale); }
+.scores strong { color: var(--vie); }
+.annuel-tete .texte { font-weight: 700; }
+.annuel-tete .texte small { font-weight: 400; }
+.barre .trait { background-color: #e3e4f3; }
+
+ol.comptes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem; padding-top: .5rem; }
+.comptes a { height: 100%; grid-template-columns: auto minmax(0, 1fr); gap: .25rem 1rem; padding: 1.1rem 1.4rem 1.25rem; border: 1px solid var(--filet); border-radius: 1rem; }
+.comptes a:hover { border-color: var(--vie); background: var(--vie-pale); }
+.comptes .numero { grid-row: span 2; color: var(--vie); font-size: 3rem; }
+.comptes .nom { font-weight: 700; line-height: 1.2; }
+.comptes .chiffres { order: 1; text-align: left; font-size: 1rem; }
+.comptes .trait { order: 2; grid-column: 1 / -1; margin-top: .6rem; background-color: #e3e4f3; }
+.citations { gap: 1rem; }
+.citations blockquote { padding: clamp(1.25rem, 3vw, 1.75rem); border-radius: 1rem; background: var(--vie); color: #fff; }
+.citations blockquote + blockquote { background: var(--encre); }
+.citations p { max-width: 48ch; }
+.citations cite { display: block; margin-top: .5rem; color: #fff; }
+.cote { gap: 1.25rem; }
+
+.a-remplir thead th { color: var(--gris); }
+.mensuel tr { border-top: 1px solid var(--filet); }
+.mensuel td, .mensuel tbody th { border: 0; }
+.mensuel tbody th { padding-left: .7rem; }
+.mensuel thead th:first-child { padding-left: .7rem; }
+.mensuel td { padding: .55rem .35rem; }
+.mensuel td .bloc { padding-inline: .35rem; }
+.mensuel .auj { background: var(--vie-pale); }
+.mensuel textarea { height: auto; border: 1px solid var(--filet); border-radius: var(--rayon); }
+
+.urgences { gap: 1.25rem; border: 0; }
+.urgence, .urgence:nth-child(n) { border: 1px solid var(--filet); border-top: 5px solid var(--genre, var(--filet)); border-radius: 1rem; }
+.urgence h3 { color: var(--genre); }
+.urgence[data-genre="ui"] { --genre: var(--alerte); }
+.urgence[data-genre="i"] { --genre: var(--vie-fonce); }
+.urgence[data-genre="u"] { --genre: #7d5600; }
+.urgence[data-genre="n"] { --genre: var(--gris); }
+.urgence form { gap: .5rem; }
+.urgence form input[name] { min-width: 0; border: 1px solid #8d8c98; border-radius: var(--rayon); }
+
+div.bilan { display: grid; gap: 1.25rem; padding-top: .5rem; }
+.rangee { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem 2rem; padding: 1.25rem 1.4rem 1.35rem; border: 1px solid var(--filet); border-radius: 1rem; }
+.rangee > h3 { grid-column: 1 / -1; font-size: 1.45rem; }
+.rangee .bloc { --ton: var(--vie-fonce); padding-top: .75rem; border-top: 3px solid var(--ton); }
+.rangee .bloc.reussites { --ton: #1d6b45; }
+.rangee .bloc.defis { --ton: var(--alerte); }
+.rangee h4 { color: var(--ton); }
+.rangee .bloc li::before { background: var(--ton); }
+.rangs { position: relative; padding: 1.4rem; border-radius: 1rem; background: var(--vie-pale); }
+.rangs .bloc-tete { position: absolute; right: 1.4rem; top: 1rem; margin: 0; }
+.rangs > textarea { margin-top: 2.5rem; }
+.rangs .lecture { max-width: none; }
+.eloge { column-gap: 1.25rem; }
+.eloge .bloc { margin-bottom: 1.25rem; padding-bottom: 1.35rem; }
+.eloge .lecture { padding-top: 0; }
+
 /* ---------- petits écrans ---------- */
 @media (max-width: 60rem) {
-  .rangee { grid-template-columns: minmax(0, 1fr); }
+  .rangee { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   .deux { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 47.5rem) {
   html { scroll-padding-top: 1rem; }
+  .semaine .entre { padding-bottom: 0; }
+  .semaine .entre th { grid-column: 1 / -1; display: block; padding-top: .5rem; }
+  .mensuel tr { padding: .25rem 1.1rem .75rem; border: 1px solid var(--filet); border-radius: 1rem; }
+  .mensuel tbody th { padding-inline: 0; }
+  .mensuel td { padding: .4rem 0; }
+  .mensuel td .bloc, .mensuel .tenu { padding-inline: 0; }
+  .a-remplir.mensuel td::before { padding: 0 0 .25rem; }
   .mission ul { columns: 1; }
   .carte, .groupe-points { padding-inline: 1.1rem; }
   .enfant > .annuel-tete { padding-inline: 1.1rem; }
@@ -397,12 +482,10 @@ textarea, .champ input, .champ select { border-radius: var(--rayon); }
   .sauvegarde { max-width: none; }
   .colonnes, .eloge { columns: 1; }
   .champs, .urgences { grid-template-columns: minmax(0, 1fr); }
-  .urgence:nth-child(even) { border-left: 0; }
-  .urgence:nth-child(n + 2) { border-top: 2px solid var(--encre); }
   .partie-tete h2 { flex-basis: 100%; }
   .partie-tete .chiffres { margin-right: auto; }
-  .comptes a { grid-template-columns: 2.5rem minmax(0, 1fr) auto; row-gap: .5rem; }
-  .comptes .trait { grid-column: 1 / -1; grid-row: 2; }
+  ol.comptes { gap: .75rem; }
+  .cadre, .rangee, .rangs { padding-inline: 1.1rem; }
   .retirer { margin-left: 0; }
   .annuel-tete { grid-template-columns: minmax(0, 1fr) auto; }
   .annuel-tete .etat { grid-row: 2; grid-column: 1 / -1; }
