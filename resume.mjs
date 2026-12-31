@@ -1,5 +1,5 @@
 // Fabrique README.md : le résumé du plan, lisible sur github.com (téléphone compris) une fois connecté.
-import * as C from "./calculs.mjs?v=d6ce6cbfbb";
+import * as C from "./calculs.mjs?v=cc966f4c4f";
 
 const uneLigne = (t) => t.replace(/\s+/g, " ").trim();
 
@@ -38,7 +38,8 @@ export function resume(donnees, maintenant = new Date()) {
     const rubrique = (titre, l2) => l2.length && l.push("", `### ${titre}`, "", ...l2.map((x) => `- ${uneLigne(x)}`));
     l.push("", "## Plan familial");
     rubrique("Vision de notre famille", lignes(f.vision));
-    rubrique("Vision du couple", [...lignes(f.couple), ...lignes(f.engagements)]);
+    rubrique("Vision du couple", lignes(f.couple));
+    rubrique("Mission", lignes(f.engagements));
     rubrique("Nos projets", lignes(f.projets));
     const suivante = +jour.slice(0, 4) + (jour.slice(5, 7) === "12" ? 1 : 0);
     rubrique(`Nos objectifs ${suivante}`, Object.values(f[`objectifs${suivante}`] ?? {}).filter((o) => o.objectif).map((o) => [o.objectif, ...lignes(o.actions)].join(" / ")));

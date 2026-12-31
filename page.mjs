@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=d6ce6cbfbb";
-import * as L from "./liaison.mjs?v=d6ce6cbfbb"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=cc966f4c4f";
+import * as L from "./liaison.mjs?v=cc966f4c4f"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -916,7 +916,7 @@ function vueFamille() {
       bloc(["famille", "vision"], { titre: "Vision de notre famille", liste: false }),
       h("div", null,
         bloc(["famille", "couple"], { titre: "Vision du couple", liste: false }),
-        bloc(["famille", "engagements"], { titre: null, nom: "Vision du couple, la liste" })),
+        bloc(["famille", "engagements"], { titre: "Mission" })),
       h("div.projets", null, bloc(["famille", "projets"], { titre: "Nos projets" })))),
     partie("notre-bilan", `Bilan ${a}`, { nav: liste.length > 1 && choisirAnnee("famille", liste, rempli) },
       h("div.groupe", null, h("h3", null, "Relation époux et épouse"), h("div.plans.questions", null,

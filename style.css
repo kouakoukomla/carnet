@@ -53,7 +53,7 @@ main:focus { outline: none; }
 .volets a:hover { background: var(--vie-pale); }
 .volets a[aria-current] { background: var(--vie); color: #fff; }
 .famille .lecture { padding-top: .25rem; }
-.famille .bloc + .bloc .bloc-tete { justify-content: end; }
+.famille .bloc + .bloc { margin-top: 1.75rem; }
 .questions small { display: block; padding: .1rem 0 .25rem; color: var(--gris); font-size: 1rem; font-weight: 400; }
 .domaines { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--filet); }
 .enfant { padding: 1rem 0 1.5rem; }
