@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=879aedb19b";
-import * as L from "./liaison.mjs?v=879aedb19b"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=2b92c7bc27";
+import * as L from "./liaison.mjs?v=2b92c7bc27"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -912,7 +912,8 @@ function vueFamille() {
   const a = (annees.famille ??= String(derniere)), suivante = String(+a + 1);
   const rempli = (x) => Object.values(donnees.famille?.bilans?.[x] ?? {}).some(Boolean);
   return [
-    partie("notre-vision", "Vision", { aide: donnees.famille?.titre?.replace(/^Vision /, "") }, h("div.plans", null,
+    donnees.famille?.titre ? h("h2.titre-plan", null, donnees.famille.titre) : "",
+    partie("notre-vision", "Vision", {}, h("div.plans", null,
       bloc(["famille", "vision"], { titre: "Vision de notre famille", liste: false }),
       bloc(["famille", "couple"], { titre: "Vision du couple", liste: false }))),
     partie("notre-mission", "Mission", {}, h("div.sous-titre", null, bloc(["famille", "engagements"], { titre: null, nom: "Mission" }))),
