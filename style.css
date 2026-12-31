@@ -285,14 +285,8 @@ textarea:focus, .champ input:focus, .champ select:focus, .urgence input:focus { 
 /* ---------- bilans, priorités, éloge ---------- */
 .rangee { display: grid; grid-template-columns: 9rem repeat(3, minmax(0, 1fr)); gap: 1rem 2rem; padding: 1.25rem 0; border-bottom: 1px solid var(--filet); }
 .rangs ul { padding-top: .25rem; }
-.rangs li { padding: .1rem 0; font-weight: 700; line-height: 1.15; }
+.rangs li { padding: .3rem 0; font-size: clamp(1.5rem, 1.3rem + .9vw, 1.95rem); font-weight: 700; line-height: 1.2; }
 .rangs li::before { content: none; }
-.rangs li:nth-child(1) { font-size: clamp(2.6rem, 1.8rem + 4vw, 4.75rem); }
-.rangs li:nth-child(2) { font-size: clamp(2.2rem, 1.6rem + 2.8vw, 3.75rem); }
-.rangs li:nth-child(3) { font-size: clamp(1.9rem, 1.5rem + 2vw, 3rem); }
-.rangs li:nth-child(4) { font-size: clamp(1.7rem, 1.4rem + 1.4vw, 2.4rem); }
-.rangs li:nth-child(5) { font-size: clamp(1.5rem, 1.3rem + .9vw, 1.95rem); }
-.rangs li:nth-child(n + 6) { font-size: clamp(1.35rem, 1.2rem + .5vw, 1.6rem); }
 .rangs .bloc-tete { justify-content: end; margin-bottom: -2rem; }
 .eloge { columns: 2; column-gap: clamp(2rem, 5vw, 4.5rem); padding-top: 1rem; }
 .eloge .bloc { break-inside: avoid; padding-bottom: 2rem; }
