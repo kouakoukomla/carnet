@@ -63,7 +63,7 @@ main:focus { outline: none; }
 .enfant h3 small { display: block; color: var(--gris); font-size: 1rem; font-weight: 400; }
 .enfant > select { width: 100%; max-width: 32rem; min-height: 3rem; margin: .5rem 0 1rem; padding: .5rem .7rem; background: #fff; border: 2px solid var(--encre); }
 .point > textarea { grid-column: 1 / -1; width: auto; margin: 0 0 1rem 3.25rem; }
-.point .perso { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 1rem; padding: .8rem 0; }
+.point .boutons { display: flex; }
 .projets ul { counter-reset: projet; }
 .projets .bloc li { counter-increment: projet; padding-left: 1.6rem; }
 .projets .bloc li::before { content: counter(projet) "."; top: .2rem; width: auto; height: auto; background: none; color: var(--vie); font-weight: 700; }

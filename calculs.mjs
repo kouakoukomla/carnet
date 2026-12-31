@@ -288,7 +288,7 @@ export const enfants = (donnees) =>
 export function pointsDe(enfant) {
   const connus = POINTS_ENFANT.flatMap(([, l]) => l), rang = (c) => { const i = connus.findIndex(([x]) => x === c); return i < 0 ? 999 : i; };
   return Object.keys(enfant).filter((c) => c.startsWith("p_") && enfant[c])
-    .map((c) => { const k = connus.find(([x]) => x === c.slice(2)); return { cle: c, titre: k?.[1] ?? enfant[c].titre ?? "", aide: k?.[2], perso: !k, ...enfant[c] }; })
+    .map((c) => { const k = connus.find(([x]) => x === c.slice(2)); return { cle: c, titre: k?.[1] ?? "", aide: k?.[2], ...enfant[c] }; })
     .sort((a, b) => rang(a.cle.slice(2)) - rang(b.cle.slice(2)) || (a.ordre ?? 0) - (b.ordre ?? 0));
 }
 

@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=2b92c7bc27";
-import * as L from "./liaison.mjs?v=2b92c7bc27"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=e46e5e67f3";
+import * as L from "./liaison.mjs?v=e46e5e67f3"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -839,12 +839,11 @@ function ficheDEnfant({ id, nom, age }) {
   const pris = new Set(points.map((p) => p.cle)), reste = C.POINTS_ENFANT.map(([groupe, l]) => [groupe, l.filter(([c]) => !pris.has(`p_${c}`))]).filter(([, l]) => l.length);
   const choix = h("select", { "aria-label": `Points à revoir pour ${nom}`, "data-cle": `menu-enfant/${id}`, onchange: () => {
     const [genre, v] = choix.value.split("/"), ordre = Date.now();
-    const cles = genre === "tout" ? reste[+v][1].map(([c]) => `p_${c}`) : genre === "point" ? [`p_${v}`] : genre === "autre" ? [`p_x${ordre.toString(36)}`] : [];
+    if (genre === "autre") { choix.value = ""; return modifierPoint(base, null); }
+    const cles = genre === "tout" ? reste[+v][1].map(([c]) => `p_${c}`) : genre === "point" ? [`p_${v}`] : [];
     if (!cles.length) return;
     modifier(cles.map((c) => ({ chemin: [...base, c], valeur: { ordre } })), { redessiner: true });
-    const e = $(`[data-cle="${[...base, cles[0], genre === "autre" ? "titre" : "actions"].join("/")}"]`);
-    e?.closest("li").scrollIntoView({ block: "center" });
-    e?.focus({ preventScroll: true });
+    allerAuPoint([...base, cles[0]]);
   } },
     h("option", { value: "" }, "Choisir un point à revoir…"),
     reste.map(([groupe, l], i) => h("optgroup", { label: groupe }, l.map(([c, titre]) => h("option", { value: `point/${c}` }, titre)), l.length > 1 && h("option", { value: `tout/${i}` }, `Tout ajouter : ${groupe.toLowerCase()}`))),
@@ -855,18 +854,48 @@ function ficheDEnfant({ id, nom, age }) {
     choix,
     h("ul.lignes", null, points.map((p) => pointDEnfant(base, p, nom))));
 }
-function pointDEnfant(base, { cle, titre, aide, perso }, nom) {
+function allerAuPoint(chemin) {
+  const e = $(`[data-cle="${[...chemin, "actions"].join("/")}"]`);
+  e?.closest("li").scrollIntoView({ block: "center" });
+  e?.focus({ preventScroll: true });
+}
+// Le titre et les questions d'un point se changent ; vides ou inchangés, ils reprennent ceux du menu.
+function modifierPoint(base, cle) {
+  const fiche = $("#fiche"), modele = cle && C.POINTS_ENFANT.flatMap(([, l]) => l).find(([c]) => `p_${c}` === cle), o = cle ? lire([...base, cle]) : {};
+  const titre = h("input", { name: "titre", maxlength: 120, autocomplete: "off", required: !modele, value: o.titre ?? modele?.[1] ?? "" });
+  const aide = h("textarea", { name: "aide", rows: 3, maxlength: 500, value: o.aide ?? modele?.[2] ?? "" });
+  const formulaire = h("form", { method: "dialog", onsubmit: (e) => {
+    e.preventDefault();
+    const net = (x, i) => { const v = x.value.replace(/\s+/g, " ").trim(); return v && v !== modele?.[i] ? v : null; };
+    const neuf = { titre: net(titre, 1), aide: net(aide, 2) };
+    if (!modele && !neuf.titre) return titre.focus();
+    fiche.close();
+    if (cle) return modifier(Object.entries(neuf).map(([c, valeur]) => ({ chemin: [...base, cle, c], valeur })), { redessiner: true });
+    const ordre = Date.now(), chemin = [...base, `p_x${ordre.toString(36)}`];
+    modifier([{ chemin, valeur: { titre: neuf.titre, ...(neuf.aide && { aide: neuf.aide }), ordre } }], { redessiner: true });
+    allerAuPoint(chemin);
+  } },
+    h("h2", { id: "fiche-titre" }, cle ? "Modifier le point" : "Ajouter un point"),
+    h("label.champ", null, h("span", null, "Titre"), titre), h("label.champ", null, h("span", null, "Ce qu’il faut revoir"), aide),
+    h("div.actions", null, h("button.bouton.plein", { type: "submit" }, "Enregistrer"), h("button.bouton", { type: "button", onclick: () => fiche.close() }, "Annuler")));
+  viderSaisies();
+  fiche.replaceChildren(formulaire);
+  fiche.showModal();
+  titre.focus();
+}
+function pointDEnfant(base, { cle, titre, aide }, nom) {
   const chemin = [...base, cle], dire = titre || "Autre point";
   const e = h("input.case", { type: "checkbox", "aria-label": `Fait : ${dire}, ${nom}`, "data-cle": `case/${chemin.join("/")}`, onchange: () => modifier([{ chemin: [...chemin, "fait"], valeur: e.checked ? jour : null }]) });
   const petit = h("small");
   const li = h("li.ligne.point", null,
-    perso ? h("div.perso", null, e, zone([...chemin, "titre"], { nom: "Point à revoir", indice: "Quel point ?" })) : h("label", null, e, h("span.texte", null, titre, h("small", null, aide), petit)),
+    h("label", null, e, h("span.texte", null, dire, h("small", null, aide), petit)),
+    h("div.boutons", null, h("button.modifier", { type: "button", title: "Modifier", "aria-label": `Modifier : ${dire}`, "data-cle": `modifier-point/${chemin.join("/")}`, onclick: () => modifierPoint(base, cle) }, icone("crayon")),
     h("button.modifier", { type: "button", title: "Retirer", "aria-label": `Retirer : ${dire}`, onclick: () => {
       viderSaisies();
       const copie = structuredClone(lire(chemin));
       modifier([{ chemin, valeur: null }], { redessiner: true });
       annoncer("Point retiré.", "Annuler", () => modifier([{ chemin, valeur: copie }], { redessiner: true }));
-    } }, icone("croix")),
+    } }, icone("croix"))),
     zone([...chemin, "actions"], { nom: `Ce que nous prévoyons : ${dire}`, indice: "Ce que nous prévoyons" }));
   vivant(() => { const fait = lire(chemin)?.fait; e.checked = Boolean(fait); li.classList.toggle("fait", Boolean(fait)); petit.textContent = fait ? fr(`Fait le ${C.direJour(fait, { semaine: false })}`) : ""; });
   return li;
