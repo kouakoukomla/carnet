@@ -284,11 +284,23 @@ export const enfants = (donnees) =>
     .filter(([, e]) => typeof e?.nom === "string" && e.nom.trim())
     .map(([id, e]) => ({ id, ...e }))
     .sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0));
+// Un texte tapé à la main, une idée par ligne : on y reconnaît les tirets, les
+// sous-titres (« Bonnes : », ou une ligne courte juste avant un tiret) et les
+// mots clés (« Spirituel : … »). Rien n'est changé dans les données.
+export function structurer(lignes) {
+  const tiret = /^[-–—•*]+\s*/, net = lignes.map((x) => x.trim()).filter((x) => x.replace(tiret, ""));
+  return net.map((x, i) => {
+    const point = tiret.test(x), texte = x.replace(tiret, "");
+    if (!point && texte.length <= 60 && (/:$/.test(texte) || (net[i + 1] && tiret.test(net[i + 1])))) return { genre: "titre", texte: texte.replace(/\s*:$/, "") };
+    const cle = texte.match(/^([^:()\d]{2,40}?)\s*:\s*(?!\/\/)(\S.*)$/);
+    return { genre: point ? "point" : "texte", ...(cle ? { cle: cle[1], texte: cle[2] } : { texte }) };
+  });
+}
 // Points choisis pour un enfant, dans l'ordre du menu, puis ceux écrits à la main.
 export function pointsDe(enfant) {
   const connus = POINTS_ENFANT.flatMap(([, l]) => l), rang = (c) => { const i = connus.findIndex(([x]) => x === c); return i < 0 ? 999 : i; };
   return Object.keys(enfant).filter((c) => c.startsWith("p_") && enfant[c])
-    .map((c) => { const k = connus.find(([x]) => x === c.slice(2)); return { cle: c, titre: k?.[1] ?? "", aide: k?.[2], ...enfant[c] }; })
+    .map((c) => { const k = connus.find(([x]) => x === c.slice(2)); return { cle: c, titre: k?.[1] ?? "", aide: k?.[2], ...enfant[c], groupe: POINTS_ENFANT.find(([, l]) => l.includes(k))?.[0] ?? "Autres points" }; })
     .sort((a, b) => rang(a.cle.slice(2)) - rang(b.cle.slice(2)) || (a.ordre ?? 0) - (b.ordre ?? 0));
 }
 

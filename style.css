@@ -8,6 +8,7 @@
   --gris: #5f5e68;
   --filet: #dad9e0;
   --alerte: #a63a17;
+  --rayon: .6rem;
   --marge: clamp(1rem, 4vw, 3rem);
 }
 * { box-sizing: border-box; }
@@ -47,10 +48,9 @@ main:focus { outline: none; }
 .sauvegarde[data-etat="attente"]::before { background: none; border-color: var(--alerte); }
 .sauvegarde:is([data-etat="public"], [data-etat="coupe"]) { color: var(--alerte); }
 .sauvegarde:is([data-etat="public"], [data-etat="coupe"])::before { border-color: var(--alerte); background: var(--alerte); }
-.volets { display: grid; grid-template-columns: 1fr 1fr; }
-.volets a { padding: .8rem 1rem; border: 2px solid var(--encre); font-size: clamp(1.25rem, 1rem + 1.3vw, 1.75rem); font-weight: 700; line-height: 1.15; text-align: center; text-decoration: none; }
-.volets a + a { border-left: 0; }
-.volets a:hover { background: var(--vie-pale); }
+.volets { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.volets a { padding: .8rem 1rem; border: 2px solid transparent; border-radius: .8rem; background: var(--vie-pale); color: var(--vie-fonce); font-size: clamp(1.25rem, 1rem + 1.3vw, 1.75rem); font-weight: 700; line-height: 1.15; text-align: center; text-decoration: none; }
+.volets a:hover { border-color: var(--vie); }
 .volets a[aria-current] { background: var(--vie); color: #fff; }
 /* « Modifier » se place sur la ligne du grand titre. */
 .titre-plan { padding-top: clamp(1.75rem, 4vw, 3rem); margin-bottom: -1rem; color: var(--vie); font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem); letter-spacing: .02em; }
@@ -62,7 +62,6 @@ main:focus { outline: none; }
 .enfant .annuel-tete { display: flex; justify-content: space-between; }
 .enfant h3 small { display: block; color: var(--gris); font-size: 1rem; font-weight: 400; }
 .enfant > select { width: 100%; max-width: 32rem; min-height: 3rem; margin: .5rem 0 1rem; padding: .5rem .7rem; background: #fff; border: 2px solid var(--encre); }
-.point > textarea { grid-column: 1 / -1; width: auto; margin: 0 0 1rem 3.25rem; }
 .point .boutons { display: flex; }
 .projets ul { counter-reset: projet; }
 .projets .bloc li { counter-increment: projet; padding-left: 1.6rem; }
@@ -161,8 +160,17 @@ textarea:focus, .champ input:focus, .champ select:focus, .urgence input:focus { 
 .bloc-tete .modifier { flex: none; align-self: start; margin: -.65rem 0 -.65rem auto; }
 .bloc-tete + textarea { margin-top: .4rem; }
 .bloc ul { padding: .15rem 0 .25rem; }
-.bloc li { position: relative; padding: .2rem 0 .2rem 1.1rem; }
-.bloc li::before { content: ""; position: absolute; left: 0; top: .78em; width: .4rem; height: .4rem; background: var(--vie); }
+.bloc li { position: relative; padding: .25rem 0 .25rem 1.6rem; text-wrap: pretty; overflow-wrap: anywhere; }
+.bloc li::before { content: ""; position: absolute; left: 0; top: .9em; width: .9rem; height: 3px; border-radius: 3px; background: var(--vie); }
+.sous-tete { display: flex; align-items: center; gap: .6rem; font-weight: 700; color: var(--ton, var(--vie-fonce)); }
+.sous-tete::after { content: ""; flex: 1; height: 1px; background: var(--filet); }
+.sous-tete[data-ton="bien"] { --ton: #1d6b45; }
+.sous-tete[data-ton="revoir"] { --ton: var(--alerte); }
+.sous-tete[data-ton] + ul li::before { background: var(--ton-tiret); }
+.sous-tete[data-ton="bien"] + ul { --ton-tiret: #1d6b45; }
+.sous-tete[data-ton="revoir"] + ul { --ton-tiret: var(--alerte); }
+.lecture ul + .sous-tete { margin-top: .9rem; }
+.lecture .sous-tete + ul { padding-left: .35rem; }
 .lecture { max-width: 62ch; }
 .lecture p + p { margin-top: .5rem; }
 .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 1.75rem clamp(2rem, 5vw, 4rem); padding-top: 1rem; }
@@ -305,6 +313,69 @@ textarea:focus, .champ input:focus, .champ select:focus, .urgence input:focus { 
 .panne { padding-block: 4rem; font-size: 1.3rem; }
 .pied { margin-top: clamp(4rem, 9vw, 7rem); padding: 1.6rem var(--marge); background: var(--vie); color: #fff; text-align: center; font-weight: 700; font-size: 1.25rem; }
 
+/* ---------- coins adoucis ---------- */
+.fleche, .bouton, .annees button, .compteur button, .compteur input, .bulle, .message p, .enfant > select, .case { border-radius: var(--rayon); }
+.case { border-radius: .45rem; }
+textarea, .champ input, .champ select { border-radius: var(--rayon); }
+.a-remplir textarea { border-radius: 0; }
+.fiche { border: 0; border-radius: 1rem; }
+.trait { border-radius: 5px; }
+
+/* ---------- plan familial ---------- */
+.famille .partie > .trait { height: 3px; background: linear-gradient(var(--vie), var(--vie)) left / 5rem 100% no-repeat var(--filet); }
+.famille .partie-tete { padding-bottom: .75rem; }
+.famille .partie-tete h2 { font-weight: 700; }
+.visions { padding-top: .25rem; gap: 1.25rem; }
+.visions .bloc { padding: clamp(1.25rem, 3vw, 2rem); border-radius: 1rem; background: var(--vie); color: #fff; }
+.visions .bloc + .bloc { background: var(--encre); }
+.visions h3 { font-size: 1.125rem; }
+.visions .lien { color: #fff; }
+.visions .lecture { padding-top: .75rem; font-size: clamp(1.3rem, 1.1rem + .7vw, 1.6rem); line-height: 1.35; text-wrap: pretty; }
+.visions textarea { color: var(--encre); }
+.visions :focus-visible { outline-color: #fff; }
+.mission .lecture, .projets .lecture { max-width: none; }
+.mission ul { columns: 2; column-gap: clamp(2rem, 5vw, 4rem); }
+.mission li { break-inside: avoid; padding-block: .45rem; }
+.projets ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; }
+.projets .bloc li { padding: 1.1rem 1.25rem 1.25rem; border-radius: 1rem; background: var(--vie-pale); }
+.projets .bloc li::before { content: counter(projet); position: static; display: block; font-size: 2.4rem; line-height: 1; padding-bottom: .5rem; }
+.famille .groupe { padding-top: .25rem; }
+.famille .groupe > .bloc-tete h3 { font-size: 1.45rem; }
+.famille .plans:not(.visions) { align-items: stretch; gap: 1.25rem; padding-top: .75rem; }
+.famille .plans.domaines { padding-top: 1.75rem; margin-top: 1.75rem; }
+.carte { padding: 1.25rem 1.4rem 1.35rem; border: 1px solid var(--filet); border-radius: 1rem; }
+.carte > .bloc-tete { gap: .35rem 1rem; }
+.carte > .bloc-tete > :is(h3, h4) { flex: 1; font-size: 1.25rem; }
+.carte .bloc-tete .modifier { order: 2; margin: -.6rem -.6rem -.6rem 0; }
+.carte > .lecture { margin-top: .85rem; }
+.carte:has(small) > .bloc-tete > h4 { position: relative; }
+.numero-titre { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; margin-right: .6rem; border-radius: 50%; background: var(--vie); color: #fff; font-size: 1.05rem; line-height: 1; vertical-align: .05em; }
+.questions small { padding-top: .4rem; }
+.questions .carte:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.vide textarea { border: 1px dashed #8d8c98; background: #fbfbfe; }
+.discret { display: flex; flex-direction: column-reverse; align-items: start; }
+.discret > .lecture, .discret > textarea { width: 100%; }
+.discret > textarea { margin: 0; }
+.discret > .bloc-tete:has(.lien[hidden]) { display: none; }
+.lisible { table-layout: fixed; }
+.lisible td { padding: .9rem 1rem .6rem; border: 0; border-top: 1px solid var(--filet); }
+.lisible thead th { padding-inline: 1rem; color: var(--gris); }
+.lisible .bloc textarea { height: auto; border: 1px dashed #8d8c98; border-radius: var(--rayon); }
+
+.enfant { margin-top: .5rem; padding: 0; border: 1px solid var(--filet); border-radius: 1rem; overflow: clip; }
+.enfant > .annuel-tete { padding: 1.25rem 1.4rem .25rem; background: var(--vie-pale); }
+.enfant > .annuel-tete h3 { font-size: 1.5rem; }
+.enfant > select { display: block; max-width: none; width: 100%; margin: 0; border: 0; border-radius: 0; border-top: .75rem solid var(--vie-pale); border-bottom: 1.25rem solid var(--vie-pale); border-inline: 1.4rem solid var(--vie-pale); }
+.groupe-points { padding: 1.25rem 1.4rem .5rem; }
+.groupe-points + .groupe-points { border-top: 1px solid var(--filet); }
+.groupe-points > h4 { display: flex; justify-content: space-between; gap: 1rem; color: var(--vie-fonce); font-size: 1.2rem; }
+.groupe-points > h4 .chiffres { font-weight: 400; font-size: 1rem; }
+.point { border-bottom: 0; }
+.point + .point { border-top: 1px solid var(--filet); }
+.point .texte strong { font-size: 1.15rem; }
+.point > .bloc { grid-column: 1 / -1; margin: 0 0 1.1rem 3.25rem; }
+.point > .bloc:not(.vide) { padding-left: 1rem; border-left: 3px solid var(--vie); }
+
 /* ---------- petits écrans ---------- */
 @media (max-width: 60rem) {
   .rangee { grid-template-columns: minmax(0, 1fr); }
@@ -312,6 +383,15 @@ textarea:focus, .champ input:focus, .champ select:focus, .urgence input:focus { 
 }
 @media (max-width: 47.5rem) {
   html { scroll-padding-top: 1rem; }
+  .mission ul { columns: 1; }
+  .carte, .groupe-points { padding-inline: 1.1rem; }
+  .enfant > .annuel-tete { padding-inline: 1.1rem; }
+  .enfant > select { border-inline-width: 1.1rem; }
+  .point > .bloc { margin-left: 0; }
+  .lisible tr { padding: .25rem 1.1rem .75rem; border: 1px solid var(--filet); border-radius: 1rem; }
+  .lisible td { padding: .6rem 0; }
+  .lisible td:first-child { border-top: 0; }
+  .a-remplir.lisible td::before { padding: 0 0 .25rem; }
   .menu { position: relative; padding-bottom: .1rem; }
   .menu a { padding: .55rem 0 .4rem; border-bottom-width: 4px; }
   .sauvegarde { max-width: none; }

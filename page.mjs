@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=b3ef97c7f7";
-import * as L from "./liaison.mjs?v=b3ef97c7f7"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=e842ae40ac";
+import * as L from "./liaison.mjs?v=e842ae40ac"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -382,34 +382,63 @@ function grandir(e) {
 }
 const viderSaisies = () => [...saisies].forEach((sauver) => sauver());
 
+// Sous-titres, tirets et mots clés, tels que « structurer » les reconnaît.
+function miseEnForme(lignes, liste) {
+  const parties = [];
+  let ul = null;
+  for (const { genre, cle, texte } of C.structurer(lignes)) {
+    if (genre === "titre") {
+      const ton = /am[ée]liorer|n[ée]gati|manqu/i.test(texte) ? "revoir" : /^bon|positi|r[ée]ussi/i.test(texte) ? "bien" : null;
+      parties.push(h("p.sous-tete", { "data-ton": ton }, texte));
+      ul = null;
+    } else if (genre === "texte" && !liste) {
+      parties.push(h("p", null, cle && h("strong", null, `${cle} : `), texte));
+      ul = null;
+    } else {
+      if (!ul) parties.push(ul = h("ul"));
+      ul.append(h("li", null, cle && h("strong", null, `${cle} : `), texte));
+    }
+  }
+  return h("div.lecture", null, parties);
+}
+// « 1. Notre amour » : le numéro se détache du titre.
+function numerote(titre) {
+  const [, n, reste] = titre.match(/^(\d+)\.\s*(.+)$/) ?? [];
+  return n ? [h("span.numero-titre", null, n, h("span.cache", null, ". ")), reste] : [titre];
+}
+
 // Un texte se lit ; « Modifier » l'ouvre, « Terminer » le referme. Vide, il s'ouvre tout seul.
-function bloc(chemin, { titre, niveau = "h3", nom = titre, liste = true, indice = "À compléter", crayon }) {
-  const boite = h("div.bloc"), tableau = Array.isArray(lire(chemin));
+function bloc(chemin, { titre, niveau = "h3", nom = titre, liste = true, indice = "À compléter", crayon, classe }) {
+  const boite = h("div.bloc", { class: classe }), tableau = Array.isArray(lire(chemin));
   let ouvert = false;
   const montrer = () => {
     const l = enLignes(lire(chemin)), saisie = ouvert || !l.length;
-    const bouton = (ouvert || l.length > 0) && h("button.lien", { type: "button", "data-cle": `bloc/${chemin.join("/")}`, onclick: () => {
+    const bouton = h("button.lien", { type: "button", hidden: !ouvert && !l.length, "data-cle": `bloc/${chemin.join("/")}`, onclick: () => {
       viderSaisies();
       ouvert = !ouvert;
       montrer();
       $(ouvert ? "textarea" : "button", boite)?.focus();
-    } }, ouvert ? "Terminer" : "Modifier", h("span.cache", null, ` : ${nom}`));
+    } }, saisie ? "Terminer" : "Modifier", h("span.cache", null, ` : ${nom}`));
     boite.replaceChildren(h("div.bloc-tete", null, titre && h(niveau, null, titre), crayon, bouton),
       saisie ? zone(chemin, { nom, tableau, rangs: 2, indice: liste ? `${indice}, une idée par ligne` : indice })
-        : liste ? h("ul", null, l.map((x) => h("li", null, x))) : h("div.lecture", null, l.map((x) => h("p", null, x))));
+        : miseEnForme(l, liste));
+    boite.classList.toggle("vide", !l.length && !ouvert);
+    // Dès qu'on écrit dans une case vide, « Terminer » apparaît pour voir le texte mis en forme.
+    if (saisie) $("textarea", boite).addEventListener("input", () => { ouvert = true; bouton.hidden = false; }, { once: true });
   };
   montrer();
   return boite;
 }
 // Tableau à remplir : au moins trois rangées, comme sur le document.
-function tableau(racine, titre, colonnes) {
+function tableau(racine, titre, colonnes, lisible = false) {
   const base = [racine].flat(), remplies = lire(base) ?? {};
   const existants = Object.keys(remplies).filter((id) => Object.values(remplies[id]).some(Boolean));
   const ids = [...new Set(["l1", "l2", "l3", ...existants])].sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
-  const rangee = (id, i) => h("tr", { role: "row" }, colonnes.map(([cle, nom]) => h("td", { role: "cell", "data-nom": nom }, zone([...base, id, cle], { nom: `${nom}, ligne ${i + 1}`, rangs: 2 }))));
+  const rangee = (id, i) => h("tr", { role: "row" }, colonnes.map(([cle, nom]) => h("td", { role: "cell", "data-nom": nom }, lisible ? bloc([...base, id, cle], { titre: null, nom: `${nom}, ligne ${i + 1}`, indice: nom, liste: false, classe: "discret" })
+    : zone([...base, id, cle], { nom: `${nom}, ligne ${i + 1}`, rangs: 2 }))));
   const corps = h("tbody", { role: "rowgroup" }, ids.map(rangee));
   return [
-    h("table.a-remplir", { role: "table", "aria-label": titre },
+    h("table.a-remplir", { role: "table", "aria-label": titre, class: lisible ? "lisible" : null },
       h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, colonnes.map(([, nom]) => h("th", { scope: "col", role: "columnheader" }, nom)))), corps),
     h("button.ajouter", { type: "button", onclick: () => {
       const id = `l${Math.max(...[...corps.children].map((_, i) => i + 1), ...ids.map((x) => +x.slice(1) || 0)) + 1}`;
@@ -852,7 +881,11 @@ function ficheDEnfant({ id, nom, age }) {
     h("div.annuel-tete", null, h("h3", null, nom, age && h("small", null, age)), h("span"),
       h("button.modifier", { type: "button", "aria-label": `Modifier : ${nom}`, title: "Modifier", "data-cle": `modifier-enfant/${id}`, onclick: () => modifierEnfant(id) }, icone("crayon"))),
     choix,
-    h("ul.lignes", null, points.map((p) => pointDEnfant(base, p, nom))));
+    [...new Set(points.map((p) => p.groupe))].map((g) => {
+      const l = points.filter((p) => p.groupe === g), compte = h("span.chiffres");
+      vivant(() => { compte.textContent = `${l.filter((p) => lire([...base, p.cle, "fait"])).length} sur ${l.length}`; });
+      return h("section.groupe-points", null, h("h4", null, g, compte), h("ul", null, l.map((p) => pointDEnfant(base, p, nom))));
+    }));
 }
 function allerAuPoint(chemin) {
   const e = $(`[data-cle="${[...chemin, "actions"].join("/")}"]`);
@@ -902,7 +935,7 @@ function pointDEnfant(base, { cle, titre, aide }, nom) {
   const e = h("input.case", { type: "checkbox", "aria-label": `Fait : ${dire}, ${nom}`, "data-cle": `case/${chemin.join("/")}`, onchange: () => modifier([{ chemin: [...chemin, "fait"], valeur: e.checked ? jour : null }]) });
   const petit = h("small");
   const li = h("li.ligne.point", null,
-    h("label", null, e, h("span.texte", null, dire, h("small", null, aide), petit)),
+    h("label", null, e, h("span.texte", null, h("strong", null, dire), h("small", null, aide), petit)),
     h("div.boutons", null, h("button.modifier", { type: "button", title: "Modifier", "aria-label": `Modifier : ${dire}`, "data-cle": `modifier-point/${chemin.join("/")}`, onclick: () => modifierPoint(base, cle) }, icone("crayon")),
     h("button.modifier", { type: "button", title: "Retirer", "aria-label": `Retirer : ${dire}`, onclick: () => {
       viderSaisies();
@@ -910,7 +943,7 @@ function pointDEnfant(base, { cle, titre, aide }, nom) {
       modifier([{ chemin, valeur: null }], { redessiner: true });
       annoncer("Point retiré.", "Annuler", () => modifier([{ chemin, valeur: copie }], { redessiner: true }));
     } }, icone("croix"))),
-    zone([...chemin, "actions"], { nom: `Ce que nous prévoyons : ${dire}`, indice: "Ce que nous prévoyons" }));
+    bloc([...chemin, "actions"], { titre: null, nom: `Ce que nous prévoyons : ${dire}`, indice: "Ce que nous prévoyons", classe: "discret" }));
   vivant(() => { const fait = lire(chemin)?.fait; e.checked = Boolean(fait); li.classList.toggle("fait", Boolean(fait)); petit.textContent = fait ? fr(`Fait le ${C.direJour(fait, { semaine: false })}`) : ""; });
   return li;
 }
@@ -955,30 +988,30 @@ function vueFamille() {
   const a = (annees.famille ??= String(derniere)), suivante = String(+a + 1);
   const rempli = (x) => Object.values(donnees.famille?.bilans?.[x] ?? {}).some(Boolean);
   const relation = titreDuBilan("relation", "Relation époux et épouse");
-  return [
+  return h("div.famille", null,
     donnees.famille?.titre ? h("h2.titre-plan", null, donnees.famille.titre) : "",
-    partie("notre-vision", "Vision", {}, h("div.plans", null,
+    partie("notre-vision", "Vision", {}, h("div.plans.visions", null,
       bloc(["famille", "vision"], { titre: "Vision de notre famille", liste: false }),
       bloc(["famille", "couple"], { titre: "Vision du couple", liste: false }))),
-    partie("notre-mission", "Mission", {}, h("div.sous-titre", null, bloc(["famille", "engagements"], { titre: null, nom: "Mission" }))),
+    partie("notre-mission", "Mission", {}, h("div.sous-titre.mission", null, bloc(["famille", "engagements"], { titre: null, nom: "Mission" }))),
     partie("nos-projets", "Nos projets", {}, h("div.sous-titre.projets", null, bloc(["famille", "projets"], { titre: null, nom: "Nos projets" }))),
     partie("notre-bilan", `Bilan ${a}`, { nav: liste.length > 1 && choisirAnnee("famille", liste, rempli) },
       h("div.groupe", null, h("div.bloc-tete", null, h("h3", null, relation.nom), relation.crayon), h("div.plans.questions", null,
         BILAN_COUPLE.map(([cle, ...modele]) => {
           const { nom, question, crayon } = titreDuBilan(`couple_${cle}`, ...modele);
-          return bloc(["famille", "bilans", a, `couple_${cle}`], { titre: [nom, h("small", null, question)], nom, crayon, niveau: "h4", liste: false, indice: "Notre réponse" });
+          return bloc(["famille", "bilans", a, `couple_${cle}`], { titre: [numerote(nom), h("small", null, question)], nom, crayon, niveau: "h4", liste: false, indice: "Notre réponse", classe: "carte" });
         }))),
       h("div.plans.domaines", null,
         [["spirituel", "Sur le plan spirituel"], ["finances", "Finances"], ["education", "Éducation"], ["autres", "Autres"]].map(([cle, modele]) => {
           const { nom, crayon } = titreDuBilan(cle, modele);
-          return bloc(["famille", "bilans", a, cle], { titre: nom, crayon });
+          return bloc(["famille", "bilans", a, cle], { titre: nom, crayon, classe: "carte" });
         }))),
     partie("nos-objectifs", `Nos objectifs ${suivante}`, {},
-      tableau(["famille", `objectifs${suivante}`], `Nos objectifs ${suivante}`, [["objectif", "Objectif"], ["actions", "Actions à mener"]])),
+      tableau(["famille", `objectifs${suivante}`], `Nos objectifs ${suivante}`, [["objectif", "Objectif"], ["actions", "Actions à mener"]], true)),
     partie("enfants", "Enfants", { aide: "Pour chaque enfant, choisissez dans le menu les points à revoir. Écrivez ce que vous prévoyez, puis cochez quand c’est fait." },
       C.enfants(donnees).map(ficheDEnfant),
       h("button.ajouter", { type: "button", "data-cle": "ajouter-enfant", onclick: () => modifierEnfant() }, icone("plus"), "Ajouter un enfant")),
-  ];
+  );
 }
 
 // ---------- affichage ----------
