@@ -54,6 +54,8 @@ main:focus { outline: none; }
 .volets a[aria-current] { background: var(--vie); color: #fff; }
 .famille .lecture { padding-top: .25rem; }
 .famille .bloc + .bloc .bloc-tete { justify-content: end; }
+.questions small { display: block; padding: .1rem 0 .25rem; color: var(--gris); font-size: 1rem; font-weight: 400; }
+.domaines { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--filet); }
 .projets { grid-column: 1 / -1; }
 .projets ul { counter-reset: projet; }
 .famille .projets li { counter-increment: projet; padding-left: 1.6rem; }

@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=586ce80dc3";
-import * as L from "./liaison.mjs?v=586ce80dc3"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=9b30f5f93b";
+import * as L from "./liaison.mjs?v=9b30f5f93b"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -834,6 +834,15 @@ function vuePriorites() {
 }
 
 // ---------- Plan familial : une seule page, dans l'ordre du document ----------
+const BILAN_COUPLE = [
+  ["amour", "1. Notre amour", "Chacun de nous se sent-il important aux yeux de l’autre ?"],
+  ["equipe", "2. Notre équipe", "Nous sommes-nous soutenus dans les moments difficiles ?"],
+  ["dialogue", "3. Notre dialogue", "Avons-nous pu tout nous dire, et nous sommes-nous compris ?"],
+  ["raisons", "4. Ce qui nous unit", "Pourquoi avançons-nous ensemble ? L’un de nous a-t-il mis un projet de côté ?"],
+  ["intimite", "5. Notre vie à deux", "Avons-nous protégé nos moments à deux, sans nous couper des autres ?"],
+  ["valeurs", "6. Nos valeurs", "Quelles règles comptent pour nous ? Les avons-nous respectées ?"],
+  ["evolution", "7. Notre évolution", "Qu’est-ce qui a changé entre nous cette année ? Que voulons-nous améliorer ?"],
+];
 function vueFamille() {
   // Le bilan porte sur l'année qui s'achève (dès décembre), les objectifs sur la suivante.
   const present = +jour.slice(0, 4), derniere = Math.max(2026, jour.slice(5, 7) === "12" ? present : present - 1);
@@ -849,8 +858,11 @@ function vueFamille() {
       h("div.projets", null, bloc(["famille", "projets"], { titre: "Nos projets" })))),
     partie("nos-objectifs", `Nos objectifs ${suivante}`, { nav: liste.length > 1 && choisirAnnee("famille", liste, rempli) },
       tableau(["famille", `objectifs${suivante}`], `Nos objectifs ${suivante}`, [["objectif", "Objectif"], ["actions", "Actions à mener"]])),
-    partie("notre-bilan", `Petit bilan ${a}`, {}, h("div.plans", null,
-      [["couple", "Relation époux et épouse"], ["finances", "Finances"], ["education", "Éducation"], ["autres", "Autres"]].map(([cle, nom]) => bloc(["famille", "bilans", a, cle], { titre: nom })))),
+    partie("notre-bilan", `Bilan ${a}`, {},
+      h("div.groupe", null, h("h3", null, "Relation époux et épouse"), h("div.plans.questions", null,
+        BILAN_COUPLE.map(([cle, nom, question]) => bloc(["famille", "bilans", a, `couple_${cle}`], { titre: [nom, h("small", null, question)], nom, niveau: "h4", liste: false, indice: "Notre réponse" })))),
+      h("div.plans.domaines", null,
+        [["spirituel", "Sur le plan spirituel"], ["finances", "Finances"], ["education", "Éducation"], ["autres", "Autres"]].map(([cle, nom]) => bloc(["famille", "bilans", a, cle], { titre: nom })))),
   ];
 }
 
