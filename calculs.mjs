@@ -168,10 +168,9 @@ export function joursTenus(donnees, annee) {
 // Trois mesures : « nombre » (quantité ajoutée mois par mois), « etapes » (liste à cocher), « oui » (fait ou pas).
 export const MESURES = { nombre: "Un nombre à atteindre", etapes: "Des étapes à cocher", oui: "C’est fait ou pas" };
 export const STATUTS = { atteint: "Atteint", rythme: "Dans le rythme", retard: "En retard", cours: "En cours", avenir: "À venir", rate: "Non atteint" };
-// « famille » sépare les objectifs du Plan familial de ceux du Plan de vie.
-export const annuels = (donnees, annee, famille = false) =>
+export const annuels = (donnees, annee) =>
   Object.entries(donnees.annuels?.[annee] ?? {})
-    .filter(([, o]) => typeof o?.texte === "string" && o.texte.trim() && MESURES[o.mesure] && Boolean(o.famille) === famille)
+    .filter(([, o]) => typeof o?.texte === "string" && o.texte.trim() && MESURES[o.mesure])
     .map(([id, o]) => ({ id, annee: String(annee), ...o }))
     .sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0));
 export const etapes = (o) => Object.entries(o.etapes ?? {}).map(([id, e]) => ({ id, ...e })).sort((a, b) => a.ordre - b.ordre);
@@ -219,8 +218,8 @@ export function projection(o, jour) {
   if (o.mesure !== "nombre" || passes < 2 || n >= fin) return null;
   return Math.max(quantite(o), Math.round((quantite(o, p2(n)) / passes) * (fin - debut + 1) * 10) / 10);
 }
-export function bilanDeLAnnee(donnees, annee, jour, famille = false) {
-  const liste = annuels(donnees, annee, famille), statuts = {};
+export function bilanDeLAnnee(donnees, annee, jour) {
+  const liste = annuels(donnees, annee), statuts = {};
   for (const o of liste) statuts[statut(donnees, o, jour)] = (statuts[statut(donnees, o, jour)] ?? 0) + 1;
   const moyenne = (f) => (liste.length ? liste.reduce((s, o) => s + f(o), 0) / liste.length : 0);
   const n = moisFinis(annee, jour), enCoursDAnnee = jour.slice(0, 4) === String(annee);
@@ -235,18 +234,10 @@ export function bilanDeLAnnee(donnees, annee, jour, famille = false) {
   };
 }
 
-// ---------- plan familial ----------
-export const DOMAINES_FAMILLE = [["couple", "Relation époux et épouse"], ["spirituel", "Vie spirituelle"], ["finances", "Finances"], ["education", "Éducation des enfants"], ["sante", "Santé"], ["maison", "Maison et projets"], ["proches", "Parents et proches"], ["loisirs", "Loisirs et temps ensemble"]];
-export const projets = (donnees) =>
-  Object.entries(donnees.famille?.projets ?? {})
-    .filter(([, p]) => typeof p?.texte === "string" && p.texte.trim() && p.cible > 0)
-    .map(([id, p]) => ({ id, ...p }))
-    .sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0));
-
 // ---------- modifications ----------
 // Une modification = un chemin dans les données et une valeur (null efface).
 // Deux pages ouvertes ne s'écrasent donc pas : chacune n'envoie que ce qu'elle change.
-const RUBRIQUES = new Set(["objectifs", "coches", "comptes", "priorites", "eloge", "bilans", "visions", "personnelle", "smart", "taches", "freins", "suivi", "annuels", "famille", "rapports"]);
+const RUBRIQUES = new Set(["objectifs", "coches", "comptes", "priorites", "eloge", "bilans", "visions", "personnelle", "smart", "taches", "freins", "suivi", "annuels", "famille"]);
 const INTERDITS = new Set(["__proto__", "prototype", "constructor"]);
 const CLE = /^[\p{L}\p{N}_-]{1,60}$/u;
 
@@ -272,7 +263,6 @@ export function verifier(operations) {
 export function perimee(donnees, { chemin: c, valeur }) {
   const visee = (c[0] === "objectifs" && c.length > 2) || (c[0] === "coches" && valeur !== null);
   if (c[0] === "annuels" && c.length > 3) return !donnees.annuels?.[c[1]]?.[c[2]];
-  if (c[0] === "famille" && c[1] === "projets" && c.length > 3) return !donnees.famille?.projets?.[c[2]];
   return visee && !donnees.objectifs?.[c[1]];
 }
 export function appliquer(donnees, operations) {

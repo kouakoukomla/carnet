@@ -52,7 +52,12 @@ main:focus { outline: none; }
 .volets a + a { border-left: 0; }
 .volets a:hover { background: var(--vie-pale); }
 .volets a[aria-current] { background: var(--vie); color: #fff; }
-.grand .lecture p { max-width: 24ch; font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.1rem); line-height: 1.25; text-wrap: pretty; }
+.famille .lecture { padding-top: .25rem; }
+.famille .bloc + .bloc .bloc-tete { justify-content: end; }
+.projets { grid-column: 1 / -1; }
+.projets ul { counter-reset: projet; }
+.famille .projets li { counter-increment: projet; padding-left: 1.6rem; }
+.famille .projets li::before { content: counter(projet) "."; top: .2rem; width: auto; height: auto; background: none; color: var(--vie); font-weight: 700; }
 .menu { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; column-gap: clamp(1.1rem, 2.6vw, 2.25rem); background: #fff; }
 .menu::after { content: ""; position: absolute; inset: auto var(--marge) 0; height: 2px; background: var(--encre); }
 .menu a { padding: .7rem 0 .6rem; border-bottom: 7px solid transparent; text-decoration: none; }

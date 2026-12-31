@@ -1,5 +1,5 @@
 // Fabrique README.md : le résumé du plan, lisible sur github.com (téléphone compris) une fois connecté.
-import * as C from "./calculs.mjs?v=af5ae354d7";
+import * as C from "./calculs.mjs?v=bcf0951977";
 
 const uneLigne = (t) => t.replace(/\s+/g, " ").trim();
 
@@ -33,21 +33,15 @@ export function resume(donnees, maintenant = new Date()) {
     }
   }
 
-  if (donnees.famille || C.projets(donnees).length) {
-    const f = donnees.famille ?? {}, lignes = (v) => (Array.isArray(v) ? v : String(v ?? "").split("\n")).filter((x) => x.trim());
+  if (donnees.famille) {
+    const f = donnees.famille, lignes = (v) => (Array.isArray(v) ? v : String(v ?? "").split("\n")).filter((x) => x.trim());
+    const rubrique = (titre, l2) => l2.length && l.push("", `### ${titre}`, "", ...l2.map((x) => `- ${uneLigne(x)}`));
     l.push("", "## Plan familial");
-    for (const [titre, v] of [["Vision de notre famille", f.vision], ["Vision de notre couple", [...lignes(f.couple), ...lignes(f.engagements)]], ["Notre mission", f.mission]]) {
-      if (lignes(v).length) l.push("", `### ${titre}`, "", ...lignes(v).map((x) => `- ${uneLigne(x)}`));
-    }
-    const projets = C.projets(donnees);
-    if (projets.length) l.push("", "### Nos projets", "");
-    for (const p of projets) case_((p.fait ?? 0) >= p.cible, `${p.texte} : ${String(p.fait ?? 0).replace(".", ",")} sur ${p.cible}${p.fin ? `, d’ici ${p.fin}` : ""}`);
-    for (const annee of [+jour.slice(0, 4), +jour.slice(0, 4) + 1].map(String)) {
-      const liste = C.annuels(donnees, annee, true);
-      if (!liste.length) continue;
-      l.push("", `### Nos objectifs ${annee}`, "");
-      for (const o of liste) { const s = C.statut(donnees, o, jour); case_(s === "atteint", `${o.texte} (${C.STATUTS[s].toLowerCase()})`); }
-    }
+    rubrique("Vision de notre famille", lignes(f.vision));
+    rubrique("Vision du couple", [...lignes(f.couple), ...lignes(f.engagements)]);
+    rubrique("Nos projets", lignes(f.projets));
+    const suivante = +jour.slice(0, 4) + (jour.slice(5, 7) === "12" ? 1 : 0);
+    rubrique(`Nos objectifs ${suivante}`, Object.values(f[`objectifs${suivante}`] ?? {}).filter((o) => o.objectif).map((o) => [o.objectif, ...lignes(o.actions)].join(" / ")));
   }
 
   section(C.majuscule(C.direJour(jour)), "jour");
