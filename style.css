@@ -287,7 +287,7 @@ textarea:focus, .champ input:focus, .champ select:focus, .urgence input:focus { 
 .rangs ul { padding-top: .25rem; }
 .rangs li { padding: .1rem 0; font-weight: 700; line-height: 1.15; }
 .rangs li::before { content: none; }
-.rangs li:nth-child(1) { font-size: clamp(2.6rem, 1.8rem + 4vw, 4.75rem); color: var(--vie); }
+.rangs li:nth-child(1) { font-size: clamp(2.6rem, 1.8rem + 4vw, 4.75rem); }
 .rangs li:nth-child(2) { font-size: clamp(2.2rem, 1.6rem + 2.8vw, 3.75rem); }
 .rangs li:nth-child(3) { font-size: clamp(1.9rem, 1.5rem + 2vw, 3rem); }
 .rangs li:nth-child(4) { font-size: clamp(1.7rem, 1.4rem + 1.4vw, 2.4rem); }
