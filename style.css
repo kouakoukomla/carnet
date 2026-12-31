@@ -158,6 +158,7 @@ textarea:focus, .champ input:focus, .champ select:focus, .urgence input:focus { 
 ::placeholder { color: #75747f; opacity: 1; }
 .bloc-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .bloc-tete .lien { flex: none; font-size: 1rem; }
+.bloc-tete .modifier { flex: none; align-self: start; margin: -.65rem 0 -.65rem auto; }
 .bloc-tete + textarea { margin-top: .4rem; }
 .bloc ul { padding: .15rem 0 .25rem; }
 .bloc li { position: relative; padding: .2rem 0 .2rem 1.1rem; }
