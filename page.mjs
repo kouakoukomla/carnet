@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=bcf0951977";
-import * as L from "./liaison.mjs?v=bcf0951977"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=586ce80dc3";
+import * as L from "./liaison.mjs?v=586ce80dc3"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -230,51 +230,8 @@ function vueCocher() {
   return [entete(), maSemaine(), monMois(), monAnnee(), uneFois()];
 }
 function entete() {
-  const total = C.joursDeLAnnee(+jour.slice(0, 4));
-  return h("section.jour", { "aria-label": "Le jour présent" },
-    h("p.jour-numero", null, "Jour ", h("strong", null, String(C.numeroDuJour(jour))), ` sur ${total}`),
-    h("blockquote.verset", null, h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12")),
-    frise());
-}
-// Un trait par jour de l'année, d'autant plus haut que les engagements du jour ont été tenus.
-function frise() {
-  const annee = jour.slice(0, 4), H = 56;
-  const boite = h("div.frise", { role: "img" });
-  let largeurVue = 0;
-  const dessiner = () => {
-    const largeur = boite.clientWidth, dpr = devicePixelRatio || 1;
-    if (!largeur) return;
-    const parRang = largeur < 560 ? 3 : largeur < 900 ? 6 : 12;
-    const jours = parRang === 12 ? C.joursDeLAnnee(+annee) : parRang * 31;
-    const pas = Math.max(2, Math.floor((largeur * dpr - parRang) / jours)) / dpr;
-    const epais = pas - Math.max(1, Math.round(pas * dpr * 0.3)) / dpr;
-    const tenus = C.joursTenus(donnees, annee), debut = C.debutDuSuivi(donnees, "jour");
-    boite.dataset.rang = parRang;
-    boite.replaceChildren(...C.MOIS.map((nom, m) => {
-      const n = C.joursDuMois(+annee, m + 1), traces = { neutre: "", manque: "", tenu: "", present: "" };
-      for (let d = 1; d <= n; d++) {
-        const cle = `${annee}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const t = tenus.get(cle), x = (d - 1) * pas + epais / 2;
-        const genre = cle === jour ? "present" : t ? "tenu" : debut && cle >= debut && cle < jour ? "manque" : "neutre";
-        const haut = genre === "present" ? H : t ? H * (0.4 + 0.45 * (t.faits / t.total)) : H * 0.3;
-        traces[genre] += `M${x} ${H}V${H - haut}`;
-      }
-      const s = svg("svg", { width: n * pas, height: H, "aria-hidden": "true" });
-      for (const [genre, d] of Object.entries(traces)) if (d) s.append(svg("path", { d, class: genre, "stroke-width": epais }));
-      s.addEventListener("click", (e) => {
-        const d = Math.min(n, Math.floor(e.offsetX / pas) + 1), cle = `${annee}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        if (cle > jour) return;
-        vus.semaine = cle;
-        afficher();
-        $("#partie-semaine").scrollIntoView();
-      });
-      return h("div.frise-mois", null, s, h("span", null, nom.slice(0, 1).toUpperCase()));
-    }));
-    boite.setAttribute("aria-label", `Année ${annee} : jour ${C.numeroDuJour(jour)}, ${tenus.size} ${tenus.size > 1 ? "jours cochés" : "jour coché"}.`);
-  };
-  new ResizeObserver(() => { if (boite.clientWidth !== largeurVue) { largeurVue = boite.clientWidth; dessiner(); } }).observe(boite);
-  vivant(dessiner);
-  return boite;
+  return h("section.jour", { "aria-label": "Verset" },
+    h("blockquote.verset", null, h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12")));
 }
 const JOURS_COURTS = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
 function maSemaine() {

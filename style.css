@@ -65,21 +65,9 @@ main:focus { outline: none; }
 .menu a[aria-current] { font-weight: 700; border-bottom-color: var(--vie); }
 
 /* ---------- le jour présent ---------- */
-.jour { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 1.5rem clamp(2rem, 6vw, 5rem); padding-top: clamp(1.75rem, 4vw, 3rem); }
-.jour-numero { font-size: 1.5rem; line-height: 1; white-space: nowrap; }
-.jour-numero strong { font-size: clamp(4.5rem, 3rem + 6vw, 7.5rem); line-height: .8; letter-spacing: -.02em; margin-inline: .08em .04em; }
-.verset { max-width: 34rem; justify-self: end; font-size: 1.3rem; line-height: 1.35; text-wrap: pretty; }
+.jour { padding-top: clamp(1.75rem, 4vw, 3rem); }
+.verset { max-width: 44rem; font-size: 1.3rem; line-height: 1.35; text-wrap: pretty; }
 .verset cite { font-size: 1.05rem; }
-.frise { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, auto); justify-content: space-between; min-height: 5rem; }
-.frise[data-rang="6"] { grid-template-columns: repeat(6, auto); row-gap: .6rem; }
-.frise[data-rang="3"] { grid-template-columns: repeat(3, auto); row-gap: .5rem; }
-.frise svg { display: block; shape-rendering: crispEdges; }
-.frise path { fill: none; }
-.frise .neutre { stroke: #cfced8; }
-.frise .manque { stroke: #8d8c98; }
-.frise .tenu { stroke: var(--vie); }
-.frise .present { stroke: var(--encre); }
-.frise span { display: block; margin-top: .25rem; color: var(--gris); font-size: .95rem; line-height: 1.2; }
 
 /* ---------- parties ---------- */
 .partie { padding-top: clamp(2.5rem, 6vw, 4.25rem); scroll-margin-top: 1rem; }
@@ -317,8 +305,6 @@ textarea:focus, .champ input:focus, .champ select:focus, .urgence input:focus { 
   .menu { position: relative; padding-bottom: .1rem; }
   .menu a { padding: .55rem 0 .4rem; border-bottom-width: 4px; }
   .sauvegarde { max-width: none; }
-  .jour { grid-template-columns: minmax(0, 1fr); }
-  .verset { justify-self: start; }
   .colonnes, .eloge { columns: 1; }
   .champs, .urgences { grid-template-columns: minmax(0, 1fr); }
   .urgence:nth-child(even) { border-left: 0; }
