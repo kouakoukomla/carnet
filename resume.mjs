@@ -33,6 +33,23 @@ export function resume(donnees, maintenant = new Date()) {
     }
   }
 
+  if (donnees.famille || C.projets(donnees).length) {
+    const f = donnees.famille ?? {}, lignes = (v) => (Array.isArray(v) ? v : String(v ?? "").split("\n")).filter((x) => x.trim());
+    l.push("", "## Plan familial");
+    for (const [titre, v] of [["Vision de notre famille", f.vision], ["Vision de notre couple", [...lignes(f.couple), ...lignes(f.engagements)]], ["Notre mission", f.mission]]) {
+      if (lignes(v).length) l.push("", `### ${titre}`, "", ...lignes(v).map((x) => `- ${uneLigne(x)}`));
+    }
+    const projets = C.projets(donnees);
+    if (projets.length) l.push("", "### Nos projets", "");
+    for (const p of projets) case_((p.fait ?? 0) >= p.cible, `${p.texte} : ${String(p.fait ?? 0).replace(".", ",")} sur ${p.cible}${p.fin ? `, d’ici ${p.fin}` : ""}`);
+    for (const annee of [+jour.slice(0, 4), +jour.slice(0, 4) + 1].map(String)) {
+      const liste = C.annuels(donnees, annee, true);
+      if (!liste.length) continue;
+      l.push("", `### Nos objectifs ${annee}`, "");
+      for (const o of liste) { const s = C.statut(donnees, o, jour); case_(s === "atteint", `${o.texte} (${C.STATUTS[s].toLowerCase()})`); }
+    }
+  }
+
   section(C.majuscule(C.direJour(jour)), "jour");
   section(`Semaine ${C.direSemaine(jour)}`, "semaine");
   section(C.majuscule(C.direMois(jour.slice(0, 7))), "mois");

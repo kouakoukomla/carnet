@@ -37,7 +37,7 @@ main:focus { outline: none; }
 .aller:focus { top: .5rem; }
 
 /* ---------- tête et menu ---------- */
-.tete, .menu, main { max-width: 76rem; margin-inline: auto; padding-inline: var(--marge); }
+.tete, .volets, .menu, main { max-width: 76rem; margin-inline: auto; padding-inline: var(--marge); }
 .tete { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; padding-block: clamp(1.5rem, 4vw, 3rem) 1.25rem; }
 .tete h1 { flex: 0 1 34rem; line-height: 0; }
 .tete img { width: 100%; height: auto; }
@@ -47,6 +47,12 @@ main:focus { outline: none; }
 .sauvegarde[data-etat="attente"]::before { background: none; border-color: var(--alerte); }
 .sauvegarde:is([data-etat="public"], [data-etat="coupe"]) { color: var(--alerte); }
 .sauvegarde:is([data-etat="public"], [data-etat="coupe"])::before { border-color: var(--alerte); background: var(--alerte); }
+.volets { display: grid; grid-template-columns: 1fr 1fr; }
+.volets a { padding: .8rem 1rem; border: 2px solid var(--encre); font-size: clamp(1.25rem, 1rem + 1.3vw, 1.75rem); font-weight: 700; line-height: 1.15; text-align: center; text-decoration: none; }
+.volets a + a { border-left: 0; }
+.volets a:hover { background: var(--vie-pale); }
+.volets a[aria-current] { background: var(--vie); color: #fff; }
+.grand .lecture p { max-width: 24ch; font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.1rem); line-height: 1.25; text-wrap: pretty; }
 .menu { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; column-gap: clamp(1.1rem, 2.6vw, 2.25rem); background: #fff; }
 .menu::after { content: ""; position: absolute; inset: auto var(--marge) 0; height: 2px; background: var(--encre); }
 .menu a { padding: .7rem 0 .6rem; border-bottom: 7px solid transparent; text-decoration: none; }
@@ -345,7 +351,7 @@ textarea:focus, .champ input:focus, .champ select:focus, .urgence input:focus { 
 }
 
 /* ---------- verrou (téléphone) ---------- */
-[data-verrou] :is(.menu, .sauvegarde) { display: none; }
+[data-verrou] :is(.volets, .menu, .sauvegarde) { display: none; }
 .verrou { max-width: 30rem; padding-top: 1.5rem; }
 .verrou .champ input { min-height: 3rem; }
 .verrou-erreur { padding-top: .75rem; color: var(--alerte); }
