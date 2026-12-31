@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=a778e9e0e9";
-import * as L from "./liaison.mjs?v=a778e9e0e9"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=d3ad1561bb";
+import * as L from "./liaison.mjs?v=d3ad1561bb"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -36,6 +36,12 @@ const TRACES = {
   bilan: "M6 3h9l4 4v14H6zM9.5 12h6M9.5 16h6",
   etoile: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z",
   famille: "M8.500 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6M2.800 19.500c0-3.300 2.500-5.500 5.700-5.500s5.700 2.200 5.700 5.500M16.500 8a2.400 2.400 0 1 0 0 4.800a2.400 2.400 0 0 0 0-4.800M17 15c2.500 0 4.200 1.700 4.200 4.500",
+  coeur: "M12 20S3.5 15 3.5 9.2A4.7 4.7 0 0 1 12 6.5a4.7 4.7 0 0 1 8.5 2.7C20.5 15 12 20 12 20",
+  livre: "M12 6.5C10 5 7 4.5 3.5 5v13.500C7 18 10 18.500 12 20c2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500v13",
+  argent: "M4 7.500h14.500a1.500 1.500 0 0 1 1.500 1.500v9.500H5.500A1.500 1.500 0 0 1 4 17zM4 7.500L16 4v3.500M16 13.500h.01",
+  foi: "M12 3.500v17M6.500 9h11",
+  drapeau: "M6 21V4M6 5h11.500l-2.500 4 2.500 4H6",
+  enfant: "M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8M4.500 20.500c0-4 3.300-6 7.500-6s7.500 2 7.500 6",
   plusieurs: "M5.500 12h.01M12 12h.01M18.500 12h.01",
 };
 function svg(nom, attributs) {
@@ -920,9 +926,16 @@ function ficheDEnfant({ id, nom, age }) {
     h("option", { value: "" }, "Choisir un point à revoir…"),
     reste.map(([groupe, l], i) => h("optgroup", { label: groupe }, l.map(([c, titre]) => h("option", { value: `point/${c}` }, titre)), l.length > 1 && h("option", { value: `tout/${i}` }, `Tout ajouter : ${groupe.toLowerCase()}`))),
     h("option", { value: "autre/" }, "Autre point, à écrire"));
+  const trait = h("div.trait"), total = h("p.chiffres.total-enfant");
+  vivant(() => {
+    const faits = points.filter((p) => lire([...base, p.cle, "fait"])).length;
+    trait.style.setProperty("--part", points.length ? faits / points.length : 0);
+    total.textContent = fr(`${faits} sur ${points.length} revus`);
+  });
   return h("div.enfant", null,
-    h("div.annuel-tete", null, h("h3", null, nom, age && h("small", null, age)), h("span"),
+    h("div.annuel-tete", null, h("span.avatar", { "aria-hidden": "true" }, nom.slice(0, 1).toUpperCase()), h("h3", null, nom, age && h("small", null, age)),
       h("button.modifier", { type: "button", "aria-label": `Modifier : ${nom}`, title: "Modifier", "data-cle": `modifier-enfant/${id}`, onclick: () => modifierEnfant(id) }, icone("crayon"))),
+    points.length > 0 && [total, trait],
     choix,
     [...new Set(points.map((p) => p.groupe))].map((g) => {
       const l = points.filter((p) => p.groupe === g), compte = h("span.chiffres");
@@ -1024,6 +1037,24 @@ const BILAN_COUPLE = [
   ["valeurs", "6. Nos valeurs", "Quelles règles comptent pour nous ? Les avons-nous respectées ?"],
   ["evolution", "7. Notre évolution", "Qu’est-ce qui a changé entre nous cette année ? Que voulons-nous améliorer ?"],
 ];
+const avecIcone = (nom, titre) => [h("span.rond", null, icone(nom)), titre];
+// Haut de la page : ce qui est fait pour les enfants, et les raccourcis vers le bas de la page.
+function accueilFamille() {
+  const points = C.enfants(donnees).flatMap((e) => C.pointsDe({ id: e.id, ...donnees.famille.enfants[e.id] }).map((p) => ["famille", "enfants", e.id, p.cle, "fait"]));
+  const faits = h("strong");
+  vivant(() => { faits.textContent = String(points.filter(lire).length); });
+  const rond = (nom, texte, vers) => h("button.raccourci", { type: "button", "data-cle": `raccourci/${vers}`, onclick: () => {
+    const cible = $(`#partie-${vers}`);
+    cible.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    cible.tabIndex = -1;
+    cible.focus({ preventScroll: true });
+  } }, h("span.rond", null, icone(nom)), texte);
+  return h("section.accueil", { "aria-label": donnees.famille?.titre || "Plan familial" },
+    donnees.famille?.titre ? h("h2.titre-plan", null, donnees.famille.titre) : "",
+    points.length > 0 && [h("p.accueil-chiffre", null, faits, h("span", null, ` sur ${points.length}`)),
+      h("p", null, points.length > 1 ? "points revus pour les enfants" : "point revu pour les enfants")],
+    h("div.raccourcis", null, rond("drapeau", "Projets", "nos-projets"), rond("bilan", "Bilan", "notre-bilan"), rond("cible", "Objectifs", "nos-objectifs"), rond("enfant", "Enfants", "enfants")));
+}
 function vueFamille() {
   // Le bilan porte sur l'année qui s'achève (dès décembre), les objectifs sur la suivante.
   const present = +jour.slice(0, 4), derniere = Math.max(2026, jour.slice(5, 7) === "12" ? present : present - 1);
@@ -1032,10 +1063,10 @@ function vueFamille() {
   const rempli = (x) => Object.values(donnees.famille?.bilans?.[x] ?? {}).some(Boolean);
   const relation = titreDuBilan("relation", "Relation époux et épouse");
   return h("div.famille", null,
-    donnees.famille?.titre ? h("h2.titre-plan", null, donnees.famille.titre) : "",
+    accueilFamille(),
     partie("notre-vision", "Vision", {}, h("div.plans.visions", null,
-      bloc(["famille", "vision"], { titre: "Vision de notre famille", liste: false }),
-      bloc(["famille", "couple"], { titre: "Vision du couple", liste: false }))),
+      bloc(["famille", "vision"], { titre: avecIcone("famille", "Vision de notre famille"), nom: "Vision de notre famille", liste: false }),
+      bloc(["famille", "couple"], { titre: avecIcone("coeur", "Vision du couple"), nom: "Vision du couple", liste: false }))),
     partie("notre-mission", "Mission", {}, h("div.sous-titre.mission", null, bloc(["famille", "engagements"], { titre: null, nom: "Mission" }))),
     partie("nos-projets", "Nos projets", {}, h("div.sous-titre.projets", null, bloc(["famille", "projets"], { titre: null, nom: "Nos projets" }))),
     partie("notre-bilan", `Bilan ${a}`, { nav: liste.length > 1 && choisirAnnee("famille", liste, rempli) },
@@ -1045,9 +1076,9 @@ function vueFamille() {
           return bloc(["famille", "bilans", a, `couple_${cle}`], { titre: [numerote(nom), h("small", null, question)], nom, crayon, niveau: "h4", liste: false, indice: "Notre réponse", classe: "carte" });
         }))),
       h("div.plans.domaines", null,
-        [["spirituel", "Sur le plan spirituel"], ["finances", "Finances"], ["education", "Éducation"], ["autres", "Autres"]].map(([cle, modele]) => {
+        [["spirituel", "Sur le plan spirituel", "foi"], ["finances", "Finances", "argent"], ["education", "Éducation", "livre"], ["autres", "Autres", "plusieurs"]].map(([cle, modele, dessin]) => {
           const { nom, crayon } = titreDuBilan(cle, modele);
-          return bloc(["famille", "bilans", a, cle], { titre: nom, crayon, classe: "carte" });
+          return bloc(["famille", "bilans", a, cle], { titre: avecIcone(dessin, nom), nom, crayon, classe: "carte" });
         }))),
     partie("nos-objectifs", `Nos objectifs ${suivante}`, {},
       tableau(["famille", `objectifs${suivante}`], `Nos objectifs ${suivante}`, [["objectif", "Objectif"], ["actions", "Actions à mener"]], true)),

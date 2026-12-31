@@ -612,6 +612,42 @@ ol.comptes { display: block; padding: .5rem; }
 .dessin .valeur { stroke: #fff; }
 .pied { margin-top: 3rem; padding-block: 1.5rem; background: none; color: var(--vie); font-size: 1rem; }
 
+/* plan familial */
+.accueil .titre-plan { margin: 0; padding: 0 0 .5rem; font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.25rem); }
+.famille .raccourci:first-child .rond { background: var(--creux); color: var(--vie-fonce); }
+.famille .raccourci:hover .rond { background: var(--vie); color: #fff; }
+.famille .partie:focus { outline: none; }
+.famille .plans.visions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); align-items: stretch; }
+.famille :is(.visions, .domaines) .bloc-tete { align-items: center; }
+.famille :is(.visions, .domaines) h3 { display: flex; align-items: center; gap: .85rem; }
+.famille :is(.visions, .domaines) .rond { width: 2.75rem; height: 2.75rem; }
+.visions .rond { background: rgb(255 255 255 / .18); color: #fff; }
+.visions .lecture { padding-top: 1.25rem; font-size: clamp(1.2rem, 1.1rem + .5vw, 1.4rem); }
+.domaines .rond:has([d^="M5.500 12h"]) .icone { stroke-width: 4; }
+.famille .plans.domaines { margin-top: 1.25rem; padding-top: 0; border-top: 0; }
+.mission > .bloc, .projets > .bloc { border-radius: var(--courbe-carte); background: var(--carte); }
+.mission > .bloc { padding: 1rem 1.4rem; }
+.projets > .bloc { padding: .5rem 1.25rem; }
+.projets > .vide { padding-block: 1.25rem; }
+.projets ul { display: block; }
+.projets .bloc li { position: relative; display: flow-root; min-height: 3rem; padding: 1.65rem 0 1.4rem 4rem; border-radius: 0; background: none; font-weight: 600; }
+.projets .bloc li + li, .questions > .carte + .carte { border-top: 1px solid var(--filet); }
+.projets .bloc li::before { position: absolute; left: 0; top: 1rem; display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border-radius: 50%; background: var(--vie); color: #fff; font-size: 1.2rem; }
+.famille .plans.questions { display: block; margin-top: .75rem; padding: .25rem 1.4rem; border-radius: var(--courbe-carte); background: var(--carte); }
+.questions > .carte { padding: 1.25rem 0; border-radius: 0; background: none; }
+.questions h4:has(.numero-titre) { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0 1rem; align-items: center; }
+.questions .numero-titre { grid-row: 1 / 3; align-self: start; width: 3rem; height: 3rem; margin: 0; font-size: 1.2rem; }
+.questions small { grid-column: 2; padding: 0; line-height: 1.35; }
+.questions > .carte > :is(.lecture, textarea) { margin-left: 4rem; }
+.questions > .carte > textarea { display: block; width: calc(100% - 4rem); margin-top: .75rem; }
+.questions .bloc-tete { align-items: center; }
+.questions .bloc-tete .modifier { align-self: center; margin-block: 0; }
+.enfant > .annuel-tete { align-items: center; gap: 1rem; }
+.enfant > .annuel-tete h3 { flex: 1; font-size: 1.35rem; line-height: 1.2; }
+.enfant > .annuel-tete .avatar { width: 3.5rem; height: 3.5rem; font-size: 1.5rem; }
+.total-enfant { padding: .75rem 1.4rem .4rem; text-align: left; }
+.enfant > .trait { height: 6px; margin: 0 1.4rem .5rem; background-color: var(--creux); }
+
 /* téléphone et tablette : barre du bas */
 @media (max-width: 63.99rem) {
   .panneau { display: contents; }
@@ -644,6 +680,15 @@ ol.comptes { display: block; padding: .5rem; }
   .mensuel tr:first-child, .lisible tr:first-child { margin-top: 0; }
   .mensuel tbody th, .mensuel td, .lisible td { border-top: 0; }
   .urgence:nth-child(n) { padding: 1.1rem; }
+  .mission > .bloc, .famille .plans.questions { padding-inline: 1.1rem; }
+  .questions > .carte { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .questions .bloc-tete { display: contents; }
+  .questions > .carte .bloc-tete .modifier { order: 0; align-self: start; }
+  .questions > .carte > :is(.lecture, textarea) { grid-column: 1 / -1; width: 100%; margin-left: 0; }
+  .questions .bloc-tete .lien { order: 3; grid-column: 1 / -1; justify-self: start; margin-top: .5rem; }
+  .questions > .carte > .bloc-tete > h4 { padding: 0; }
+  .total-enfant { padding-inline: 1.1rem; }
+  .enfant > .trait { margin-inline: 1.1rem; }
 }
 /* grand écran : la même barre, à gauche */
 @media (min-width: 64rem) {
