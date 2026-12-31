@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=e8b3c92779";
-import * as L from "./liaison.mjs?v=e8b3c92779"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=a778e9e0e9";
+import * as L from "./liaison.mjs?v=a778e9e0e9"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -28,6 +28,15 @@ const TRACES = {
   plus: "M12 5v14M5 12h14",
   moins: "M5 12h14",
   croix: "M6 6l12 12M18 6L6 18",
+  coche: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M8 12.2l2.8 2.8L16 9.6",
+  cible: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 12h.01",
+  comptes: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+  courbe: "M4 19h16M5 15l4.5-5 4 3L19 6",
+  oeil: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12M12 9.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 0 0 0-5.6",
+  bilan: "M6 3h9l4 4v14H6zM9.5 12h6M9.5 16h6",
+  etoile: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z",
+  famille: "M8.500 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6M2.800 19.500c0-3.300 2.500-5.500 5.700-5.500s5.700 2.200 5.700 5.500M16.500 8a2.400 2.400 0 1 0 0 4.800a2.400 2.400 0 0 0 0-4.800M17 15c2.500 0 4.200 1.700 4.200 4.500",
+  plusieurs: "M5.500 12h.01M12 12h.01M18.500 12h.01",
 };
 function svg(nom, attributs) {
   const e = document.createElementNS("http://www.w3.org/2000/svg", nom);
@@ -234,7 +243,31 @@ const boutonAjouter = (modele) =>
 
 // ---------- À cocher ----------
 function vueCocher() {
-  return [entete(), maSemaine(), monMois(), monAnnee(), uneFois()];
+  return [accueil(), entete(), maSemaine(), monMois(), monAnnee(), uneFois()];
+}
+// Le grand chiffre du jour et les raccourcis.
+function accueil() {
+  const faits = h("strong"), total = h("span"), semaine = h("p.accueil-semaine");
+  vivant(() => {
+    const j = C.compte(donnees, "jour", jour), s = C.compte(donnees, "semaine", C.lundiDe(jour));
+    faits.textContent = String(j.faits);
+    total.textContent = ` sur ${j.total}`;
+    semaine.textContent = fr(`Objectifs de la semaine : ${s.faits} sur ${s.total}`);
+  });
+  const rond = (nom, texte, action) => h(typeof action === "string" ? "a.raccourci" : "button.raccourci", typeof action === "string" ? { href: action } : { type: "button", "data-cle": "raccourci/ajouter", onclick: action }, h("span.rond", null, icone(nom)), texte);
+  return h("section.accueil", { "aria-label": "Aujourd’hui" },
+    h("p.accueil-jour", null, C.majuscule(C.direJour(jour))),
+    h("p.accueil-chiffre", null, faits, total),
+    h("p", null, "objectifs du jour tenus"), semaine,
+    h("div.raccourcis", null,
+      rond("plus", "Ajouter", () => ouvrirFiche(null, { rythme: "jour" })),
+      rond("oeil", "Vision", "#vision"), rond("bilan", "Bilans", "#bilans"), rond("etoile", "Priorités", "#priorites")));
+}
+// Sur petit écran, « Plus » mène aux parties qui n'ont pas leur place dans la barre du bas.
+const SUITE = [["suivi", "courbe", "Suivi mensuel", "Ce que vous avez tenu, mois par mois"], ["vision", "oeil", "Ma vision", "Vision personnelle, objectifs SMART, tâches, freins"], ["bilans", "bilan", "Bilans", "Réussites, défis, leçons et vision idéale"], ["priorites", "etoile", "Priorités et éloge", "Ce qui compte le plus pour moi"]];
+function vuePlus() {
+  return partie("plus", "Plus", {}, h("ul.rangees", null, SUITE.map(([cle, nom, titre, aide]) =>
+    h("li", null, h("a", { href: `#${cle}` }, h("span.rond", null, icone(nom)), h("span.texte", null, h("strong", null, titre), h("small", null, aide)), icone("droite"))))));
 }
 function entete() {
   return h("section.jour", { "aria-label": "Verset" },
@@ -471,7 +504,7 @@ function vueComptes() {
     h("ol.comptes", null, comptesTries().map(([cle, c]) => {
       const trait = h("span.trait"), chiffres = h("span.chiffres");
       vivant(() => { const { faits, total } = avancement(cle); trait.style.setProperty("--part", total ? faits / total : 0); chiffres.textContent = fr(`${faits} sur ${total}`); });
-      return h("li", null, h("a", { href: `#compte/${cle}`, "data-cle": `compte/${cle}` }, h("span.numero", null, String(c.ordre)), h("span.nom", null, c.titre), trait, chiffres));
+      return h("li", null, h("a", { href: `#compte/${cle}`, "data-cle": `compte/${cle}` }, h("span.numero", null, String(c.ordre)), h("span.nom", null, c.titre), trait, chiffres, icone("droite")));
     })));
 }
 function vueCompte(cle) {
@@ -1025,7 +1058,7 @@ function vueFamille() {
 }
 
 // ---------- affichage ----------
-const VUES = { famille: vueFamille, rapport: vueFamille, "objectifs-famille": vueFamille, cocher: vueCocher, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, suivi: vueSuivi, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
+const VUES = { plus: vuePlus, famille: vueFamille, rapport: vueFamille, "objectifs-famille": vueFamille, cocher: vueCocher, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, suivi: vueSuivi, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
 function afficher() {
   viderSaisies();
   const [demande, detail] = location.hash.slice(1).split("/");
@@ -1034,13 +1067,14 @@ function afficher() {
   vivants = [];
   $("#vue").replaceChildren(...[VUES[nom](detail)].flat());
   const famille = VUES[nom] === vueFamille;
-  $("#menu").hidden = famille;
+  $("#avatar").textContent = (donnees.prenom ?? "").slice(0, 1).toUpperCase();
+  const actif = { compte: "comptes", rapport: "famille", "objectifs-famille": "famille" }[nom] ?? nom;
   for (const a of $("#volets").children) {
     if ((a.hash === "#famille") === famille) a.setAttribute("aria-current", "true");
     else a.removeAttribute("aria-current");
   }
   for (const a of $("#menu").children) {
-    if (a.hash === `#${nom === "compte" ? "comptes" : nom}`) a.setAttribute("aria-current", "page");
+    if (a.hash === `#${actif}` || (a.hash === "#plus" && SUITE.some(([c]) => c === actif))) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
   if (cle) $(`[data-cle="${CSS.escape(cle)}"]`)?.focus({ preventScroll: true });
@@ -1056,6 +1090,7 @@ addEventListener("hashchange", () => { if (!donnees) return; afficher(); scrollT
 addEventListener("pagehide", viderSaisies);
 document.addEventListener("visibilitychange", () => { if (document.hidden) viderSaisies(); else { changerDeJour(); surveiller(); } });
 setInterval(changerDeJour, 30_000);
+for (const a of $("#menu").children) a.prepend(icone(a.dataset.icone));
 $("#aller").addEventListener("click", () => $("#vue").focus());
 
 await L.ouvrir($("#vue"), h);

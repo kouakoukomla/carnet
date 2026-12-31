@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>PLAN DE VIE</title>
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none';">
   <meta name="robots" content="noindex, nofollow, noarchive">
@@ -11,12 +11,14 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="images/icone.png">
   <link rel="icon" href="images/icone.png">
-  <link rel="stylesheet" href="style.css?v=e8b3c92779">
-  <script type="module" src="page.mjs?v=e8b3c92779"></script>
+  <link rel="stylesheet" href="style.css?v=a778e9e0e9">
+  <script type="module" src="page.mjs?v=a778e9e0e9"></script>
 </head>
 <body>
   <button class="aller" type="button" id="aller">Aller au contenu</button>
+  <div class="panneau">
   <header class="tete">
+    <span class="avatar" id="avatar" aria-hidden="true"></span>
     <h1><img src="images/titre.png" width="1400" height="187" alt="PLAN DE VIE"></h1>
     <p class="sauvegarde" id="sauvegarde" role="status"></p>
   </header>
@@ -25,14 +27,17 @@
     <a href="#famille">Plan familial</a>
   </nav>
   <nav class="menu" id="menu" aria-label="Parties du plan">
-    <a href="#cocher">À cocher</a>
-    <a href="#objectifs">Objectifs</a>
-    <a href="#comptes">Mes 9 comptes</a>
-    <a href="#suivi">Suivi mensuel</a>
-    <a href="#vision">Ma vision</a>
-    <a href="#bilans">Bilans</a>
-    <a href="#priorites">Priorités et éloge</a>
+    <a href="#cocher" data-icone="coche">À cocher</a>
+    <a href="#objectifs" data-icone="cible">Objectifs</a>
+    <a href="#comptes" data-icone="comptes"><span><span class="long">Mes 9 </span>comptes</span></a>
+    <a href="#suivi" data-icone="courbe" class="grand">Suivi mensuel</a>
+    <a href="#vision" data-icone="oeil" class="grand">Ma vision</a>
+    <a href="#bilans" data-icone="bilan" class="grand">Bilans</a>
+    <a href="#priorites" data-icone="etoile" class="grand">Priorités et éloge</a>
+    <a href="#famille" data-icone="famille" class="petit">Famille</a>
+    <a href="#plus" data-icone="plusieurs" class="petit">Plus</a>
   </nav>
+  </div>
   <main id="vue" tabindex="-1"></main>
   <footer class="pied"><p>All the glory to the Lord</p></footer>
   <dialog class="fiche" id="fiche" aria-labelledby="fiche-titre"></dialog>
