@@ -52,8 +52,9 @@ main:focus { outline: none; }
 .volets a + a { border-left: 0; }
 .volets a:hover { background: var(--vie-pale); }
 .volets a[aria-current] { background: var(--vie); color: #fff; }
-.famille .lecture { padding-top: .25rem; }
-.famille .bloc + .bloc { margin-top: 1.75rem; }
+/* « Modifier » se place sur la ligne du grand titre. */
+.sous-titre { position: relative; }
+.sous-titre .bloc-tete { position: absolute; right: 0; top: -3rem; }
 .questions small { display: block; padding: .1rem 0 .25rem; color: var(--gris); font-size: 1rem; font-weight: 400; }
 .domaines { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--filet); }
 .enfant { padding: 1rem 0 1.5rem; }
@@ -62,10 +63,9 @@ main:focus { outline: none; }
 .enfant > select { width: 100%; max-width: 32rem; min-height: 3rem; margin: .5rem 0 1rem; padding: .5rem .7rem; background: #fff; border: 2px solid var(--encre); }
 .point > textarea { grid-column: 1 / -1; width: auto; margin: 0 0 1rem 3.25rem; }
 .point .perso { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 1rem; padding: .8rem 0; }
-.projets { grid-column: 1 / -1; }
 .projets ul { counter-reset: projet; }
-.famille .projets li { counter-increment: projet; padding-left: 1.6rem; }
-.famille .projets li::before { content: counter(projet) "."; top: .2rem; width: auto; height: auto; background: none; color: var(--vie); font-weight: 700; }
+.projets .bloc li { counter-increment: projet; padding-left: 1.6rem; }
+.projets .bloc li::before { content: counter(projet) "."; top: .2rem; width: auto; height: auto; background: none; color: var(--vie); font-weight: 700; }
 .menu { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; column-gap: clamp(1.1rem, 2.6vw, 2.25rem); background: #fff; }
 .menu::after { content: ""; position: absolute; inset: auto var(--marge) 0; height: 2px; background: var(--encre); }
 .menu a { padding: .7rem 0 .6rem; border-bottom: 7px solid transparent; text-decoration: none; }

@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=cc966f4c4f";
-import * as L from "./liaison.mjs?v=cc966f4c4f"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=879aedb19b";
+import * as L from "./liaison.mjs?v=879aedb19b"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -912,12 +912,11 @@ function vueFamille() {
   const a = (annees.famille ??= String(derniere)), suivante = String(+a + 1);
   const rempli = (x) => Object.values(donnees.famille?.bilans?.[x] ?? {}).some(Boolean);
   return [
-    partie("notre-vision", donnees.famille?.titre ?? "Notre vision", {}, h("div.plans.famille", null,
+    partie("notre-vision", "Vision", { aide: donnees.famille?.titre?.replace(/^Vision /, "") }, h("div.plans", null,
       bloc(["famille", "vision"], { titre: "Vision de notre famille", liste: false }),
-      h("div", null,
-        bloc(["famille", "couple"], { titre: "Vision du couple", liste: false }),
-        bloc(["famille", "engagements"], { titre: "Mission" })),
-      h("div.projets", null, bloc(["famille", "projets"], { titre: "Nos projets" })))),
+      bloc(["famille", "couple"], { titre: "Vision du couple", liste: false }))),
+    partie("notre-mission", "Mission", {}, h("div.sous-titre", null, bloc(["famille", "engagements"], { titre: null, nom: "Mission" }))),
+    partie("nos-projets", "Nos projets", {}, h("div.sous-titre.projets", null, bloc(["famille", "projets"], { titre: null, nom: "Nos projets" }))),
     partie("notre-bilan", `Bilan ${a}`, { nav: liste.length > 1 && choisirAnnee("famille", liste, rempli) },
       h("div.groupe", null, h("h3", null, "Relation époux et épouse"), h("div.plans.questions", null,
         BILAN_COUPLE.map(([cle, nom, question]) => bloc(["famille", "bilans", a, `couple_${cle}`], { titre: [nom, h("small", null, question)], nom, niveau: "h4", liste: false, indice: "Notre réponse" })))),
