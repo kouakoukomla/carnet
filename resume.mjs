@@ -1,5 +1,5 @@
 // Fabrique README.md : le résumé du plan, lisible sur github.com (téléphone compris) une fois connecté.
-import * as C from "./calculs.mjs?v=3980417a56";
+import * as C from "./calculs.mjs?v=d6ce6cbfbb";
 
 const uneLigne = (t) => t.replace(/\s+/g, " ").trim();
 
@@ -42,6 +42,10 @@ export function resume(donnees, maintenant = new Date()) {
     rubrique("Nos projets", lignes(f.projets));
     const suivante = +jour.slice(0, 4) + (jour.slice(5, 7) === "12" ? 1 : 0);
     rubrique(`Nos objectifs ${suivante}`, Object.values(f[`objectifs${suivante}`] ?? {}).filter((o) => o.objectif).map((o) => [o.objectif, ...lignes(o.actions)].join(" / ")));
+    for (const e of C.enfants(donnees)) {
+      l.push("", `### ${e.nom}${e.age ? ` (${e.age})` : ""}`, "");
+      for (const p of C.pointsDe(e)) case_(p.fait, [p.titre || "Autre point", ...lignes(p.actions)].join(" / "));
+    }
   }
 
   section(C.majuscule(C.direJour(jour)), "jour");

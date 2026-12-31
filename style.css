@@ -56,6 +56,12 @@ main:focus { outline: none; }
 .famille .bloc + .bloc .bloc-tete { justify-content: end; }
 .questions small { display: block; padding: .1rem 0 .25rem; color: var(--gris); font-size: 1rem; font-weight: 400; }
 .domaines { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--filet); }
+.enfant { padding: 1rem 0 1.5rem; }
+.enfant .annuel-tete { display: flex; justify-content: space-between; }
+.enfant h3 small { display: block; color: var(--gris); font-size: 1rem; font-weight: 400; }
+.enfant > select { width: 100%; max-width: 32rem; min-height: 3rem; margin: .5rem 0 1rem; padding: .5rem .7rem; background: #fff; border: 2px solid var(--encre); }
+.point > textarea { grid-column: 1 / -1; width: auto; margin: 0 0 1rem 3.25rem; }
+.point .perso { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 1rem; padding: .8rem 0; }
 .projets { grid-column: 1 / -1; }
 .projets ul { counter-reset: projet; }
 .famille .projets li { counter-increment: projet; padding-left: 1.6rem; }

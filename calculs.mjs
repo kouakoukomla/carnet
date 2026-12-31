@@ -234,6 +234,64 @@ export function bilanDeLAnnee(donnees, annee, jour) {
   };
 }
 
+// ---------- enfants ----------
+// Ce qu'il y a à revoir pour un enfant, proposé dans le menu déroulant du Plan familial.
+export const POINTS_ENFANT = [
+  ["Santé", [
+    ["pediatre", "Suivi chez le pédiatre", "Dates des visites, poids, taille, questions à poser."],
+    ["vaccins", "Vaccins", "Le carnet est-il à jour ? Quand est le prochain rendez-vous ?"],
+    ["dents", "Dents", "Premières dents, brossage, première visite chez le dentiste."],
+    ["sens", "Vue et audition", "Les contrôles sont-ils faits ? Avons-nous remarqué quelque chose ?"],
+    ["urgences", "Urgences", "Numéros utiles, trousse de soins, personne à prévenir."],
+  ]],
+  ["Vie de bébé", [
+    ["alimentation", "Alimentation", "Lait, nouveaux aliments, allergies : à voir avec le pédiatre."],
+    ["sommeil", "Sommeil", "Siestes, nuits, rituel du coucher, sécurité du lit."],
+    ["eveil", "Éveil et motricité", "S’asseoir, ramper, se tenir debout, jeux et livres."],
+    ["langage", "Langage", "Lui parler, lui lire des histoires, les langues de la maison."],
+    ["hygiene", "Hygiène et soins", "Bain, change, soins de la peau, ongles."],
+    ["securite", "Sécurité", "Prises, escaliers, produits dangereux, siège auto."],
+    ["materiel", "Vêtements et matériel", "Ce qui devient trop petit, ce qu’il faut acheter."],
+  ]],
+  ["Éducation et études", [
+    ["education", "Éducation", "Les valeurs et les règles que nous voulons transmettre, à deux."],
+    ["foi", "Vie spirituelle", "Prière, chants, histoires de la Bible, vie d’église."],
+    ["garde", "Mode de garde", "Qui garde l’enfant, à quels horaires, à quel coût, et qui remplace ?"],
+    ["etudes", "Études", "École souhaitée, date d’inscription, coût de la scolarité."],
+    ["epargne", "Épargne pour les études", "Combien mettre de côté chaque mois, et où ?"],
+    ["temps", "Temps passé ensemble", "Moments avec papa, avec maman, et tous ensemble."],
+  ]],
+  ["Assurances, papiers et budget", [
+    ["assurance", "Assurance santé", "L’enfant est-il bien inscrit ? Qu’est-ce qui est remboursé ?"],
+    ["complementaire", "Assurance complémentaire", "Mutuelle : comparer les garanties, le prix et les délais."],
+    ["prevoyance", "Prévoyance", "Que se passe-t-il pour l’enfant si l’un de nous ne peut plus travailler ?"],
+    ["papiers", "Papiers", "Acte de naissance, pièce d’identité, passeport, dates d’expiration."],
+    ["aides", "Aides et allocations", "À quoi avons-nous droit ? Les demandes sont-elles faites ?"],
+    ["budget", "Budget du mois", "Couches, lait, garde, santé, vêtements."],
+    ["confiance", "Personnes de confiance", "Qui s’occupe de l’enfant si nous sommes absents ?"],
+  ]],
+  ["Avec un autre enfant", [
+    ["grossesse", "Suivi de la grossesse", "Médecin, examens, préparation, lieu de l’accouchement."],
+    ["arrivee", "Préparer l’arrivée", "Démarches, valise, vêtements et matériel à réutiliser."],
+    ["aine", "Préparer l’aîné", "Lui en parler, garder du temps pour chacun."],
+    ["logement", "Logement", "Chambres, lits, rangements, voiture."],
+    ["budget2", "Budget à plusieurs enfants", "Ce qui double, ce qui se partage, ce qu’il faut épargner."],
+    ["organisation", "Congés et organisation", "Congés des parents, garde des deux enfants, aide de la famille."],
+  ]],
+];
+export const enfants = (donnees) =>
+  Object.entries(donnees.famille?.enfants ?? {})
+    .filter(([, e]) => typeof e?.nom === "string" && e.nom.trim())
+    .map(([id, e]) => ({ id, ...e }))
+    .sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0));
+// Points choisis pour un enfant, dans l'ordre du menu, puis ceux écrits à la main.
+export function pointsDe(enfant) {
+  const connus = POINTS_ENFANT.flatMap(([, l]) => l), rang = (c) => { const i = connus.findIndex(([x]) => x === c); return i < 0 ? 999 : i; };
+  return Object.keys(enfant).filter((c) => c.startsWith("p_") && enfant[c])
+    .map((c) => { const k = connus.find(([x]) => x === c.slice(2)); return { cle: c, titre: k?.[1] ?? enfant[c].titre ?? "", aide: k?.[2], perso: !k, ...enfant[c] }; })
+    .sort((a, b) => rang(a.cle.slice(2)) - rang(b.cle.slice(2)) || (a.ordre ?? 0) - (b.ordre ?? 0));
+}
+
 // ---------- modifications ----------
 // Une modification = un chemin dans les données et une valeur (null efface).
 // Deux pages ouvertes ne s'écrasent donc pas : chacune n'envoie que ce qu'elle change.
@@ -263,6 +321,7 @@ export function verifier(operations) {
 export function perimee(donnees, { chemin: c, valeur }) {
   const visee = (c[0] === "objectifs" && c.length > 2) || (c[0] === "coches" && valeur !== null);
   if (c[0] === "annuels" && c.length > 3) return !donnees.annuels?.[c[1]]?.[c[2]];
+  if (c[0] === "famille" && c[1] === "enfants" && c.length > 3) return !donnees.famille?.enfants?.[c[2]];
   return visee && !donnees.objectifs?.[c[1]];
 }
 export function appliquer(donnees, operations) {
