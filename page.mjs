@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=23a1d77c74";
-import * as L from "./liaison.mjs?v=23a1d77c74"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=574a9d68db";
+import * as L from "./liaison.mjs?v=574a9d68db"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -190,41 +190,28 @@ const boutonAjouter = (compte) =>
 
 // ---------- Mes déclarations ----------
 function vueDeclarations() {
-  return [accueil(), h("section.partie.declare", { "aria-label": "Mes déclarations, compte par compte" },
+  return [h("section.partie.declare", { "aria-label": "Mes déclarations, compte par compte" },
     h("h2.titre-plan", null, accentuer("Mes déclarations")),
     comptesTries().filter(([cle]) => declarationsDe(cle).length).map(([cle, c]) => h("div.cadre.declaration", null,
       h("h3", null, h("span.numero-titre", null, String(c.ordre), h("span.cache", null, ". ")), h("a", { href: `#compte/${cle}` }, c.titre)),
       declarations(cle)))),
     boutonAjouter()];
 }
-// La page de garde : carte au portrait, objectifs, comptes, raccourcis, verset.
-const SIGNES = { spirituel: "foi", conjugal: "coeur", finances: "argent", intellectuel: "livre" };
-function accueil() {
-  const annee = jour.slice(0, 4), bilan = C.bilanDeLAnnee(donnees, annee, jour);
-  const nombre = comptesTries().reduce((n, [cle]) => n + declarationsDe(cle).length, 0);
-  const tuile = (cle, nom, titre) => h("a.garde-tuile", { href: `#${cle}` }, h("span.carreau", null, icone(nom)), h("strong", null, titre));
-  return h("section.garde", { "aria-label": "Page de garde" },
-    h("div.garde-carte", null,
-      h("div.garde-tete", null, h("span.carreau", null, icone("livre")),
-        h("div", null, h("h2.garde-nom", null, accentuer([donnees.prenom, donnees.famille?.nom].filter(Boolean).join(" ") || "Plan de vie")), h("p", null, "Plan de vie"))),
-      h("div.garde-photo", null,
-        donnees.portrait && h("img", { src: donnees.portrait, width: 520, height: 520, alt: "" }),
-        h("div.garde-ronds", null,
-          h("a.rond-blanc", { href: "#priorites", "aria-label": "Priorités et éloge", title: "Priorités et éloge" }, icone("etoile")),
-          h("button.rond-blanc", { type: "button", "data-cle": "raccourci/ajouter", "aria-label": "Ajouter une déclaration", title: "Ajouter une déclaration", onclick: () => ouvrirFiche(null) }, icone("plus"))),
-        h("div.garde-bas", null, icone("livre"), h("p", null, h("strong", null, pluriel(nombre, "déclaration")), h("small", null, pluriel(comptesTries().length, "compte")))))),
-    h("a.garde-demi", { href: "#objectifs" }, h("strong", null, `Objectifs ${annee}`),
-      h("small", null, bilan.total ? `${pluriel(bilan.atteints, "atteint")} sur ${bilan.total}` : "À écrire"),
-      h("span.pastilles", { "aria-hidden": "true" }, Object.entries(bilan.statuts).filter(([, n]) => n).map(([s, n]) => {
-        const e = h("span", { "data-statut": s });
-        e.style.flexGrow = n;
-        return e;
-      }))),
-    h("a.garde-demi", { href: "#comptes" }, h("strong", null, "Mes comptes"), h("small", null, "Où j’en suis"),
-      h("span.signes", { "aria-hidden": "true" }, Object.entries(SIGNES).filter(([cle]) => donnees.comptes[cle]).map(([, nom]) => h("span", null, icone(nom))))),
-    h("div.garde-rang", null,
-      tuile("vision", "oeil", "Ma vision"), tuile("bilans", "bilan", "Bilans")),
+// L'écran d'accueil et la page « Plan de vie » ne montrent que des icônes : rien du contenu avant de l'ouvrir.
+const icones = (liste) => h("nav.icones", { "aria-label": "Ouvrir" }, liste.map(([cle, nom, titre]) => h("a", { href: `#${cle}` }, h("span.carreau", null, icone(nom)), h("strong", null, titre))));
+const nomComplet = () => [donnees.prenom, donnees.famille?.nom].filter(Boolean).join(" ") || "Plan de vie";
+function vueAccueil() {
+  return h("section.garde", { "aria-label": "Accueil" },
+    h("h2.titre-plan", null, accentuer(nomComplet())), h("p.aide", null, "Touchez une icône pour l’ouvrir."),
+    icones([["plan", "livre", "Plan de vie"], ["famille", "famille", nomDuVolet("famille")], ["entreprise", "drapeau", nomDuVolet("entreprise")], ["finances", "argent", "Gestion des finances"]]),
     h("blockquote.garde-verset", null, h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12")));
+}
+function vuePlan() {
+  return h("section.garde", { "aria-label": "Plan de vie" },
+    h("div.garde-carte", null,
+      h("div.garde-tete", null, h("span.carreau", null, icone("livre")), h("div", null, h("h2.garde-nom", null, accentuer(nomComplet())), h("p", null, "Plan de vie"))),
+      donnees.portrait && h("div.garde-photo", null, h("img", { src: donnees.portrait, width: 520, height: 520, alt: "" }))),
+    icones([["declarations", "livre", "Mes déclarations"], ["objectifs", "cible", "Mes objectifs"], ["comptes", "comptes", "Mes comptes"], ...SUITE]));
 }
 // Sur petit écran, « Plus » mène aux parties qui n'ont pas leur place dans la barre du bas.
 const SUITE = [["vision", "oeil", "Ma vision", "Vision personnelle, objectifs SMART, tâches, freins"], ["bilans", "bilan", "Bilans", "Mes objectifs de l’année en chiffres, réussites, défis, leçons"], ["priorites", "etoile", "Priorités et éloge", "Ce qui compte le plus pour moi"]];
@@ -1090,26 +1077,25 @@ function vueFinances() {
 }
 
 // ---------- affichage ----------
-const VUES = { plus: vuePlus, famille: vueFamille, entreprise: vueEntreprise, finances: vueFinances, rapport: vueFamille, "objectifs-famille": vueFamille, declarations: vueDeclarations, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
+const VUES = { accueil: vueAccueil, plan: vuePlan, plus: vuePlus, famille: vueFamille, entreprise: vueEntreprise, finances: vueFinances, rapport: vueFamille, "objectifs-famille": vueFamille, declarations: vueDeclarations, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
 let adresseVue;
 function afficher() {
   viderSaisies();
   const [demande, detail] = location.hash.slice(1).split("/");
-  const nom = VUES[demande] ? demande : "declarations";
+  const nom = VUES[demande] ? demande : "accueil";
   const cle = document.activeElement?.dataset?.cle, y = scrollY;
   vivants = [];
   $("#vue").replaceChildren(...[VUES[nom](detail)].flat());
   // L'entrée animée ne joue qu'en changeant de page, jamais après une simple modification.
   $("#vue").classList.toggle("entree", adresseVue !== location.hash);
   adresseVue = location.hash;
-  const volet = { famille: "#famille", rapport: "#famille", "objectifs-famille": "#famille", entreprise: "#entreprise", finances: "#finances" }[nom] ?? "#declarations";
+  // La rubrique ouverte : elle seule est à l'écran, avec le retour vers les icônes.
+  const rubrique = { accueil: "accueil", famille: "famille", rapport: "famille", "objectifs-famille": "famille", entreprise: "entreprise", finances: "finances" }[nom] ?? "plan", dedans = rubrique === "plan" && nom !== "plan";
+  $("#chemin").hidden = nom === "accueil";
+  $("#chemin").replaceChildren(h("a", { href: "#accueil" }, icone("gauche"), "Accueil"), ...(dedans ? [h("a", { href: "#plan" }, "Plan de vie")] : []));
+  $("#menu").hidden = !dedans;
   $("#avatar").replaceChildren(donnees.portrait ? h("img", { src: donnees.portrait, alt: "" }) : (donnees.prenom ?? "").slice(0, 1).toUpperCase());
   const actif = { compte: "comptes", rapport: "famille", "objectifs-famille": "famille" }[nom] ?? nom;
-  for (const a of $("#volets").children) {
-    if (["#famille", "#entreprise"].includes(a.hash)) a.textContent = nomDuVolet(a.hash.slice(1));
-    if (a.hash === volet) a.setAttribute("aria-current", "true");
-    else a.removeAttribute("aria-current");
-  }
   for (const a of $("#menu").children) {
     if (a.hash === `#${actif}` || (a.hash === "#plus" && SUITE.some(([c]) => c === actif))) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -1132,7 +1118,7 @@ $("#aller").addEventListener("click", () => $("#vue").focus());
 // L'ouverture : une barre frappe les lettres qui tombent, elles forment « PLAN DE VIE »,
 // puis la barre se redresse et devient le « I ». Toucher l'écran ou une touche la passe.
 async function ouverture() {
-  if (!["", "#declarations"].includes(location.hash) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!["", "#accueil"].includes(location.hash) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const lettres = [..."PLAN DE VIE"].map((c, i) => h(i === 5 || i === 6 ? "span.penche" : "span", null, c === " " ? "\u00a0" : c));
   const ligne = h("i"), mot = h("p", null, lettres, ligne), rideau = h("div.ouverture", { "aria-hidden": "true" }, mot);
   let fini = false;
