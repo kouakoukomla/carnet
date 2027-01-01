@@ -1,7 +1,7 @@
 // Sur le téléphone : la page lit et écrit directement dans le dépôt GitHub privé.
 // La clé GitHub reste sur l'appareil, chiffrée par le mot de passe ; elle n'est en clair qu'en mémoire.
-import * as C from "./calculs.mjs?v=6e1ea8ae2c";
-import { resume } from "./resume.mjs?v=6e1ea8ae2c";
+import * as C from "./calculs.mjs?v=f483db3e55";
+import { resume } from "./resume.mjs?v=f483db3e55";
 
 const PROPRIETAIRE = location.hostname.split(".")[0], DEPOT = "plan-de-vie";
 const API = `https://api.github.com/repos/${PROPRIETAIRE}/${DEPOT}`;
@@ -106,7 +106,7 @@ export async function ouvrir(vue, h) {
         erreur.textContent = "";
         try { await valider(); entrer(); } catch (x) { cle = null; erreur.textContent = x.message; }
         b.disabled = false;
-      } }, h("h2", null, titre), contenu, erreur, h("div.actions", null, b, bas));
+      } }, h("h2", null, titre.slice(0, titre.lastIndexOf(" ") + 1), h("em", null, titre.slice(titre.lastIndexOf(" ") + 1))), contenu, erreur, h("div.actions", null, b, bas));
       vue.replaceChildren(f);
       if (!matchMedia("(pointer: coarse)").matches) f.querySelector("input")?.focus();
     };

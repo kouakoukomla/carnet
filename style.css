@@ -1034,6 +1034,16 @@ body[data-verrou] { display: flex; flex-direction: column; min-height: 100dvh; p
 .verrou-erreur { margin: .75rem 0 0; padding: .6rem .9rem; border-radius: .8rem; background: rgb(0 0 0 / .72); color: #fff; font-weight: 500; line-height: 1.45; text-align: center; }
 @media (min-width: 48rem) { [data-verrou]::before { left: auto; width: calc(100vh * .462); background-size: cover; -webkit-mask: linear-gradient(90deg, transparent, #000 18%); mask: linear-gradient(90deg, transparent, #000 18%); } }
 
+/* écritures du verrou : lettres fines, un mot en italique à empattements, du blanc vers le gris */
+.marque em { font-style: normal; }
+[data-verrou] .tete h1, .verrou h2 { font-weight: 500; letter-spacing: -.045em; word-spacing: 0; background: linear-gradient(#fff 35%, #b9b9bd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-verrou] .tete h1 { padding-block: .08em; }
+[data-verrou] .tete h1 em, .verrou h2 em { display: inline; margin: 0; padding: 0 .06em 0 0; font: italic 400 1.1em/1 var(--italique); letter-spacing: -.02em; }
+.verrou h2 { padding-bottom: .12em; font-size: 2.15rem; }
+.verrou-aide, .verrou .champ { color: #dcdcdf; }
+.verrou .bouton { font-weight: 500; letter-spacing: -.02em; }
+[data-verrou] .pied { font: italic 400 1.15rem/1.4 var(--italique); letter-spacing: 0; }
+
 /* écran court : tout se resserre pour que le visage reste dégagé */
 @media (max-width: 47.99rem) and (max-height: 50rem), (max-width: 47.99rem) and (min-aspect-ratio: 475/1000) {
   [data-verrou="mot"]::before { background-position: center -3.1rem; }
