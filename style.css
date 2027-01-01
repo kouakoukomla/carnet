@@ -1069,7 +1069,7 @@ textarea, .visions textarea, .vide textarea, .lisible .bloc textarea { border-ra
 .pages-notees p { margin: 0; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
 @media (min-width: 64rem) { .mois-medites { grid-template-columns: 1fr 1fr; align-items: start; } }
 
-/* écran d'accueil blanc : icônes en haut, jour et calendrier en bas */
+/* écran d'accueil blanc : les icônes */
 html:has([data-vue="accueil"]) { background: #fff; }
 [data-vue="accueil"] { --vert: #0a8a10; color: #0c0c0e; }
 [data-vue="accueil"]::before { background: #fff; }
@@ -1091,36 +1091,7 @@ html:has([data-vue="accueil"]) { background: #fff; }
 .nuit .icones a:last-child { flex-direction: row; align-items: center; justify-content: flex-start; grid-column: 1 / -1; min-height: 0; }
 .nuit .icones a:last-child strong { align-items: center; min-height: 0; }
 @media (prefers-reduced-motion: reduce) { .nuit .icones a { transition: none; } .nuit .icones a:active { transform: none; } }
-.nuit-bas { position: relative; margin-inline: calc(var(--marge) * -1); padding: 1.5rem var(--marge) 1.75rem; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23ededf0' stroke-width='2'%3E%3Cpath d='M0 18a18 18 0 0 0 18-18M0 54a18 18 0 0 1 18 18M72 18a18 18 0 0 1-18-18M72 54a18 18 0 0 0-18 18M18 36a18 18 0 0 1 36 0M18 36a18 18 0 0 0 36 0M0 36h18M54 36h18M36 0v18M36 54v18'/%3E%3C/svg%3E"); box-shadow: 0 -.75rem 1.5rem rgb(0 0 0 / .07); }
-.nuit-bas p, .nuit-bas blockquote { margin: 0; padding: 0; border: 0; background: none; color: #0c0c0e; }
-.nuit-jour { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem; }
-.nuit-semaine { display: flex; align-items: center; gap: 1rem; writing-mode: vertical-rl; rotate: 180deg; font-size: 1.35rem; font-weight: 700; letter-spacing: .04em; line-height: 1.2; text-transform: uppercase; }
-.nuit-semaine::after { content: ""; flex: 1; width: 2px; background: #0c0c0e; }
-.nuit-bas .nuit-numero { color: #8e8e95; font-size: clamp(6.5rem, 34vw, 9rem); font-weight: 800; line-height: .82; letter-spacing: -.05em; font-variant-numeric: lining-nums; }
-.nuit-salut { margin: .9rem 0 0; color: #0c0c0e; font-size: clamp(1.3rem, 6.7vw, 2.3rem); font-weight: 800; line-height: 1.15; letter-spacing: -.01em; text-transform: uppercase; }
-.nuit-mois { display: inline-block; font-size: 1.15rem; line-height: 1.5; }
-.nuit-mois::after { content: ""; display: block; width: 7rem; height: 2px; margin-top: .35rem; background: #0c0c0e; }
-.nuit-bas blockquote { margin-top: .9rem; }
-.nuit-bas blockquote p { color: #55555d; line-height: 1.5; }
-.nuit-bas cite { display: block; padding-top: .2rem; color: #55555d; font-style: normal; }
-.nuit-heure { margin-top: 1rem !important; font-size: 1.35rem; text-transform: uppercase; }
-.nuit-heure strong { font-weight: 600; font-variant-numeric: tabular-nums; }
-.nuit-calendrier { margin-top: 1.75rem; }
-.nuit-calendrier h3 { margin: 0 0 .6rem; padding: 0; color: #0c0c0e; font-size: 1.2rem; font-weight: 600; }
-.nuit-jours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; }
-.nuit-jours > span { color: #63636b; font-size: .85rem; text-align: center; }
-.nuit-jours button { display: grid; place-items: center; min-width: 0; height: 2.75rem; padding: 0; border: 0; border-radius: .9rem; background: rgb(255 255 255 / .85); color: #0c0c0e; font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
-.nuit-jours button:not([aria-current]):hover { background: #ececf0; }
-.nuit-jours [aria-current] { background: var(--vert); color: #fff; font-weight: 700; }
-.nuit-barre { display: flex; align-items: center; gap: .7rem; margin-top: 1.1rem; }
-.nuit-barre i { flex: 1; height: 2px; background: #0c0c0e; }
-.nuit-barre button { display: grid; place-items: center; flex: none; width: 3.5rem; height: 3.5rem; padding: 0; border: 0; border-radius: 1.15rem; background: var(--vert); color: #fff; cursor: pointer; }
-.nuit-barre i + button { background: #fff; color: var(--vert); box-shadow: inset 0 0 0 2px var(--vert); }
-.nuit-barre .rond-vert { border-radius: 50%; }
-.nuit-barre button:disabled { opacity: .35; cursor: default; }
-.nuit-barre .icone { width: 1.6rem; height: 1.6rem; }
-@media (min-width: 48rem) { .nuit .icones { grid-template-columns: repeat(5, minmax(0, 1fr)); } .nuit .icones a:last-child { flex-direction: column; align-items: flex-start; justify-content: space-between; grid-column: auto; min-height: 8.4rem; } .nuit .icones strong, .nuit .icones a:last-child strong { align-items: flex-start; min-height: 3.75em; } }
-@media (min-width: 64rem) { .nuit-bas { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-inline: 0; padding: 2.25rem; border-radius: 1.75rem; } .nuit-calendrier { margin: 0; } }
+@media (min-width: 48rem) { .nuit .icones { grid-template-columns: repeat(5, minmax(0, 1fr)); padding-top: 1.75rem; } .nuit .icones a:last-child { flex-direction: column; align-items: flex-start; justify-content: space-between; grid-column: auto; min-height: 8.4rem; } .nuit .icones strong, .nuit .icones a:last-child strong { align-items: flex-start; min-height: 3.75em; } }
 
 /* page verrouillée (téléphone) : blanche, écrits noirs, petit portrait détouré dans telephone/verrou.webp */
 html:has([data-verrou]) { background: #fff; color-scheme: light; }

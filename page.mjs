@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=6c78bdb1c8";
-import * as L from "./liaison.mjs?v=6c78bdb1c8"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=1035c8b3c4";
+import * as L from "./liaison.mjs?v=1035c8b3c4"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -37,7 +37,6 @@ const TRACES = {
   famille: "M8.500 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6M2.800 19.500c0-3.300 2.500-5.500 5.700-5.500s5.700 2.200 5.700 5.500M16.500 8a2.400 2.400 0 1 0 0 4.800a2.400 2.400 0 0 0 0-4.800M17 15c2.500 0 4.200 1.700 4.200 4.500",
   coeur: "M12 20S3.5 15 3.5 9.2A4.7 4.7 0 0 1 12 6.5a4.7 4.7 0 0 1 8.5 2.7C20.5 15 12 20 12 20",
   livre: "M12 6.5C10 5 7 4.5 3.5 5v13.500C7 18 10 18.500 12 20c2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500v13",
-  soleil: "M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.500 1.500M17.200 17.200l1.500 1.500M5.300 18.700l1.500-1.500M17.200 6.800l1.500-1.500",
   bible: "M6 3.500h12v17H6zM12 7.500v8M9.500 10h5",
   boussole: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M15.8 8.2l-2.200 5.400-5.400 2.200 2.200-5.400z",
   mallette: "M4 8h16v11.500H4zM9 8V5h6v3M4 13h16M12 12v2",
@@ -204,33 +203,9 @@ function vueDeclarations() {
 // L'écran d'accueil et la page « Plan de vie » ne montrent que des icônes : rien du contenu avant de l'ouvrir.
 const icones = (liste) => h("nav.icones", { "aria-label": "Ouvrir" }, liste.map(([cle, nom, titre]) => h("a", { href: `#${cle}` }, h("span.carreau", null, icone(nom)), h("strong", null, titre))));
 const nomComplet = () => [donnees.prenom, donnees.famille?.nom].filter(Boolean).join(" ") || "Plan de vie";
-// L'écran d'accueil : les icônes en haut, puis le jour, l'heure, le verset et le calendrier, sur fond blanc.
-let moisAccueil = null;
-const direHeure = () => new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+// L'écran d'accueil : seulement les icônes, sur fond blanc.
 function vueAccueil() {
-  const present = jour.slice(0, 7), m = moisAccueil ?? present, [a, mm] = m.split("-"), prenom = donnees.prenom ?? "";
-  const tourner = (x) => () => { moisAccueil = x === present ? null : x; afficher(); };
-  const fleche = (n, nom) => { const x = C.decalerMois(m, n); return h("button", { type: "button", disabled: x < C.DEBUT_MEDITATION.slice(0, 7) || x.slice(0, 4) > jour.slice(0, 4), "aria-label": `${nom} : ${C.direMois(x)}`, "data-cle": `mois-accueil/${n}`, onclick: tourner(x) }, icone(n < 0 ? "gauche" : "droite")); };
-  const jours = Array.from({ length: C.joursDuMois(+a, +mm) }, (_, n) => {
-    const x = `${m}-${p2(n + 1)}`;
-    return h("button", { type: "button", "aria-label": `${C.direJour(x)} : ouvrir la méditation`, "aria-current": x === jour && "date", onclick: () => { jourMedite = x; moisDeplies.add(m); location.hash = "meditation"; } }, String(n + 1));
-  });
-  jours[0].style.gridColumnStart = (C.versDate(`${m}-01`).getDay() + 6) % 7 + 1;
-  return h("div.nuit", null,
-    icones([["plan", "boussole", "Plan de vie"], ["famille", "famille", nomDuVolet("famille")], ["entreprise", "mallette", nomDuVolet("entreprise")], ["finances", "argent", "Gestion des finances"], ["meditation", "bible", "Méditation journalière de la Bible"]]),
-    h("section.nuit-bas", { "aria-label": "Aujourd’hui" },
-      h("div.nuit-jour", null,
-        h("p.nuit-semaine", null, C.direJour(jour).split(" ")[0]),
-        h("div", null,
-          h("p.nuit-numero", null, jour.slice(8)),
-          h("h2.nuit-salut", null, `${new Date().getHours() < 18 ? "Bonjour" : "Bonsoir"}${prenom && `, ${prenom}`}`),
-          h("p.nuit-mois", null, C.majuscule(C.direMois(present))),
-          h("blockquote", null, h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12")),
-          h("p.nuit-heure", null, "Il est ", h("strong", { id: "heure" }, direHeure())))),
-      h("div.nuit-calendrier", null,
-        h("h3", null, C.majuscule(C.direMois(m))),
-        h("div.nuit-jours", null, ["L", "M", "M", "J", "V", "S", "D"].map((x) => h("span", { "aria-hidden": "true" }, x)), jours),
-        h("div.nuit-barre", null, h("button.rond-vert", { type: "button", "data-cle": "mois-accueil/0", "aria-label": "Revenir au mois présent", title: "Aujourd’hui", onclick: tourner(present) }, icone("soleil")), h("i"), fleche(-1, "Mois précédent"), fleche(1, "Mois suivant")))));
+  return h("div.nuit", null, icones([["plan", "boussole", "Plan de vie"], ["famille", "famille", nomDuVolet("famille")], ["entreprise", "mallette", nomDuVolet("entreprise")], ["finances", "argent", "Gestion des finances"], ["meditation", "bible", "Méditation journalière de la Bible"]]));
 }
 function vuePlan() {
   return h("section.garde", { "aria-label": "Plan de vie" },
@@ -1219,7 +1194,6 @@ addEventListener("hashchange", () => { if (!donnees) return; afficher(); scrollT
 addEventListener("pagehide", viderSaisies);
 document.addEventListener("visibilitychange", () => { if (document.hidden) viderSaisies(); else { changerDeJour(); surveiller(); } });
 setInterval(changerDeJour, 30_000);
-setInterval(() => { const e = $("#heure"); if (e) e.textContent = direHeure(); }, 5_000);
 for (const a of $("#menu").children) a.prepend(icone(a.dataset.icone));
 $("#aller").addEventListener("click", () => $("#vue").focus());
 
