@@ -1119,7 +1119,7 @@ html:has([data-vue="accueil"]) { background: #111; }
 @media (min-width: 48rem) { .affiche { padding-top: 2.5rem; } .affiche .icones a { min-height: 9.5rem; } .affiche .icones strong { font-size: 1rem; } }
 @media (prefers-reduced-motion: reduce) { .affiche .icones a { transition: none; } .affiche .icones a:active { transform: none; } }
 
-/* page verrouillée (téléphone) : blanche, écrits noirs, petit portrait détouré dans telephone/verrou.webp */
+/* page verrouillée (téléphone) : blanche, écrits noirs, dessin gravé (portrait, montagne et chemin) dans telephone/verrou.webp */
 html:has([data-verrou]) { background: #fff; color-scheme: light; }
 body[data-verrou] { display: flex; flex-direction: column; min-height: 100dvh; padding: 0; background: none; color: #0c0c0e; }
 [data-verrou]::before { background: #fff; }
@@ -1129,7 +1129,7 @@ body[data-verrou] { display: flex; flex-direction: column; min-height: 100dvh; p
 .marque em { font-style: normal; }
 [data-verrou] .tete h1 em, .verrou h2 em { display: inline; margin: 0; padding: 0 .06em 0 0; font: italic 400 1.1em/1 var(--italique); letter-spacing: -.02em; }
 [data-verrou] main { width: 100%; max-width: 22rem; margin: 0 auto; padding: .5rem 1.5rem 0; color: #0c0c0e; }
-[data-verrou="mot"] main::before { content: ""; display: block; width: 11rem; aspect-ratio: 1; margin: 0 auto; background: url(images/verrou.webp) center bottom / contain no-repeat; -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); }
+[data-verrou="mot"] main::before { content: ""; display: block; width: min(13.5rem, 26.5dvh); aspect-ratio: 1 / 1.16; margin: .75rem auto 1rem; background: url(images/verrou.webp?v=2) center / contain no-repeat; }
 [data-verrou] .pied { margin: auto 0 0; padding: 1.5rem 1.5rem max(1.25rem, env(safe-area-inset-bottom)); background: none; color: #55555d; font: italic 400 1rem/1.4 var(--italique); letter-spacing: 0; }
 .verrou { width: 100%; max-width: none; margin: 0; padding: 0; }
 .verrou h2 { margin: 0; padding-bottom: .4em; color: #0c0c0e; font-size: 1.4rem; font-weight: 500; letter-spacing: -.03em; line-height: 1.2; text-align: center; }
