@@ -1069,6 +1069,23 @@ textarea, .visions textarea, .vide textarea, .lisible .bloc textarea { border-ra
 .pages-notees p { margin: 0; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
 @media (min-width: 64rem) { .mois-medites { grid-template-columns: 1fr 1fr; align-items: start; } }
 
+/* Vision et Mission : deux couleurs pleines, pour les reconnaître d'un coup d'œil (violet = vision, orange = mission) */
+:is(.vision-entreprise, .notre-vision, .notre-mission, .personnelle, .ideal) { --pleine: linear-gradient(150deg, #6f45e0, #4a25a8); --vive: #5b34c4; }
+.notre-mission, .vision-entreprise .visions .bloc:last-child { --pleine: linear-gradient(150deg, #cf4f12, #9a3206); --vive: #b8420c; }
+.vision-entreprise .visions .bloc:nth-child(n), .notre-vision .visions .bloc:nth-child(n), .notre-mission .mission > .bloc { padding: 1.4rem 1.25rem 1.5rem; background: var(--pleine); box-shadow: 0 1rem 1.75rem -1rem var(--vive); color: #fff; }
+:is(.vision-entreprise, .notre-vision) .plans.visions { gap: 1rem; }
+:is(.vision-entreprise, .notre-vision, .notre-mission) .bloc :is(h3, .lecture, .lecture li, .lien, p) { color: #fff; }
+:is(.vision-entreprise, .notre-vision, .notre-mission) .bloc .bloc-tete .lien { padding: .3rem .8rem; border-radius: 99px; background: rgb(255 255 255 / .18); text-decoration: none; }
+:is(.vision-entreprise, .notre-vision, .notre-mission) .bloc .bloc-tete .lien:hover { background: rgb(255 255 255 / .32); }
+:is(.vision-entreprise, .notre-vision, .notre-mission) .bloc :focus-visible { outline-color: #fff; }
+:is(.vision-entreprise, .notre-vision) .visions h3 { font-size: 1.15rem; font-weight: 800; line-height: 1.25; text-transform: uppercase; }
+.vision-entreprise .visions h3 { font-size: 1.55rem; letter-spacing: .01em; }
+:is(.vision-entreprise, .notre-vision) .visions .rond { flex: none; background: #fff; color: var(--vive); box-shadow: none; }
+.notre-mission .mission li::before { background: #fff; }
+:is(.notre-vision, .notre-mission) > .partie-tete h2 { padding: .3rem 1.1rem; border-radius: 99px; background: var(--vive); color: #fff; font-size: 1.5rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+:is(.personnelle, .ideal) > .partie-tete h2 { color: var(--vive); font-weight: 500; }
+:is(.personnelle, .ideal) .numero-titre { background: var(--vive); color: #fff; font-weight: 600; }
+
 /* écran d'accueil : affiche sombre, lueur rouge en haut, grand titre, carreaux alignés sur trois colonnes */
 html:has([data-vue="accueil"]) { background: #111; }
 [data-vue="accueil"] { color: #fff; }
