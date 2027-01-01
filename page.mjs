@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=b20ff5d0cf";
-import * as L from "./liaison.mjs?v=b20ff5d0cf"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=231bafd1b4";
+import * as L from "./liaison.mjs?v=231bafd1b4"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -162,6 +162,11 @@ const boutonModifier = (id) =>
 const declarations = (cle) => h("ul.declarations", null, declarationsDe(cle).map((o) => h("li", null, h("span.texte", null, o.texte), boutonModifier(o.id))));
 
 // Titre de partie : le gros trait se remplit à mesure que les cases sont cochées.
+// Le dernier mot d'un grand titre passe en italique.
+function accentuer(titre) {
+  const i = typeof titre === "string" ? titre.trimEnd().lastIndexOf(" ") : -1;
+  return i < 0 ? titre : [titre.slice(0, i + 1), h("em", null, titre.slice(i + 1))];
+}
 function partie(nom, titre, { compter, dire, nav, aide }, ...contenu) {
   const trait = h("div.trait");
   const chiffres = h("p.chiffres");
@@ -173,7 +178,7 @@ function partie(nom, titre, { compter, dire, nav, aide }, ...contenu) {
     });
   }
   return h(`section.partie.${nom}`, { id: `partie-${nom}`, class: compter ? "suivie" : null }, trait,
-    h("div.partie-tete", null, h("h2", null, titre), compter && chiffres, nav),
+    h("div.partie-tete", null, h("h2", null, accentuer(titre)), compter && chiffres, nav),
     aide && h("p.aide", null, aide), ...contenu);
 }
 const boutonAjouter = (compte) =>
@@ -191,7 +196,7 @@ function vueDeclarations() {
 function accueil() {
   const rond = (nom, texte, action) => h(typeof action === "string" ? "a.raccourci" : "button.raccourci", typeof action === "string" ? { href: action } : { type: "button", "data-cle": "raccourci/ajouter", onclick: action }, h("span.rond", null, icone(nom)), texte);
   return h("section.accueil", { "aria-label": "Mes déclarations" },
-    h("h2.titre-plan", null, "Mes déclarations"),
+    h("h2.titre-plan", null, accentuer("Mes déclarations")),
     h("blockquote.verset", null, h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12")),
     h("div.raccourcis", null,
       rond("plus", "Ajouter", () => ouvrirFiche(null)),
@@ -887,7 +892,7 @@ function accueilFamille() {
     cible.focus({ preventScroll: true });
   } }, h("span.rond", null, icone(nom)), texte);
   return h("section.accueil", { "aria-label": donnees.famille?.titre || nomDuVolet("famille") },
-    donnees.famille?.titre ? h("h2.titre-plan", null, donnees.famille.titre) : "",
+    donnees.famille?.titre ? h("h2.titre-plan", null, accentuer(donnees.famille.titre)) : "",
     points.length > 0 && [h("p.accueil-chiffre", null, faits, h("span", null, ` sur ${points.length}`)),
       h("p", null, points.length > 1 ? "points revus pour les enfants" : "point revu pour les enfants")],
     h("div.raccourcis", null, rond("drapeau", "Projets", "nos-projets"), rond("bilan", "Bilan", "notre-bilan"), rond("cible", "Objectifs", "nos-objectifs"), rond("enfant", "Enfants", "enfants")));
@@ -938,7 +943,7 @@ function vueEntreprise() {
   return h("div.famille.entreprise", null,
     h("section.accueil", { "aria-label": nomDuVolet("entreprise") },
       e.logo && h("img.logo", { src: e.logo, width: 400, height: 400, alt: `Logo ${e.nom ?? ""}`.trim() }),
-      h("h2.titre-plan", null, nomDuVolet("entreprise"))),
+      h("h2.titre-plan", null, accentuer(nomDuVolet("entreprise")))),
     partie("vision-entreprise", "Vision et mission", {}, h("div.plans.visions", null,
       bloc(["entreprise", "vision"], { titre: avecIcone("oeil", "Vision"), nom: "Vision de l’entreprise", liste: false }),
       bloc(["entreprise", "mission"], { titre: avecIcone("cible", "Mission"), nom: "Mission de l’entreprise", liste: false }))),
