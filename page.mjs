@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=f483db3e55";
-import * as L from "./liaison.mjs?v=f483db3e55"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=a8db6b4a39";
+import * as L from "./liaison.mjs?v=a8db6b4a39"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -1024,7 +1024,7 @@ $("#aller").addEventListener("click", () => $("#vue").focus());
 // puis la barre se redresse et devient le « I ». Toucher l'écran ou une touche la passe.
 async function ouverture() {
   if (!["", "#declarations"].includes(location.hash) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const lettres = [..."PLAN DE VIE"].map((c) => h("span", null, c === " " ? "\u00a0" : c));
+  const lettres = [..."PLAN DE VIE"].map((c, i) => h(i === 5 || i === 6 ? "span.penche" : "span", null, c === " " ? "\u00a0" : c));
   const ligne = h("i"), mot = h("p", null, lettres, ligne), rideau = h("div.ouverture", { "aria-hidden": "true" }, mot);
   let fini = false;
   const finir = () => {
@@ -1042,7 +1042,7 @@ async function ouverture() {
   addEventListener("keydown", finir);
   document.body.append(rideau);
   const style = getComputedStyle(mot), police = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  await Promise.race([document.fonts.load(police, "PLAN DE VIE").catch(() => {}), new Promise((ok) => setTimeout(ok, 1200))]);
+  await Promise.race([Promise.all([police, getComputedStyle(lettres[5]).font].map((p) => document.fonts.load(p, "PLAN DE VIE"))).catch(() => {}), new Promise((ok) => setTimeout(ok, 1200))]);
   if (fini) return;
   const mesure = document.createElement("canvas").getContext("2d");
   mesure.font = police;

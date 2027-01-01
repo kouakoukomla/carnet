@@ -1091,9 +1091,12 @@ h3, .enfant > .annuel-tete h3, .garde-demi strong, .garde-tuile strong { line-he
 .mission li::before { top: calc(.6rem + .875em - 1.5px); }
 
 /* ouverture animée (voir « ouverture » dans page.mjs) */
-.ouverture { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; overflow: hidden; background: var(--fond); color: #0c0c0e; cursor: pointer; }
-.ouverture p { margin: 0; font: 800 clamp(2.6rem, 14.5vw, 9rem)/1 var(--nom); font-stretch: 100%; letter-spacing: -.065em; word-spacing: .04em; white-space: nowrap; visibility: hidden; user-select: none; -webkit-user-select: none; }
+.ouverture { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; overflow: hidden; background: #000; color: #fff; cursor: pointer; }
+.ouverture p { margin: 0; font: 500 clamp(2.6rem, 15vw, 9rem)/1.16 var(--nom); font-stretch: 106%; letter-spacing: -.045em; white-space: nowrap; visibility: hidden; user-select: none; -webkit-user-select: none; }
 .ouverture span, .ouverture i { display: inline-block; will-change: transform; }
+/* mêmes écritures que le verrou : lettres fines, « DE » en italique, du blanc vers le gris */
+.ouverture span { margin-right: -.045em; padding-right: .045em; background: linear-gradient(#fff 35%, #b9b9bd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ouverture .penche { margin: 0 -.1em; padding: 0 .1em; font: italic 400 1.1em/1.16 var(--italique); letter-spacing: -.02em; }
 /* les cartes de l'accueil montent l'une après l'autre */
 .entree .garde { animation: none; }
 .entree .garde > * { animation: monter .55s cubic-bezier(.2, .8, .2, 1) backwards; }
