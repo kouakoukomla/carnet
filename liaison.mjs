@@ -1,7 +1,7 @@
 // Sur le téléphone : la page lit et écrit directement dans le dépôt GitHub privé.
 // La clé GitHub reste sur l'appareil, chiffrée par le mot de passe ; elle n'est en clair qu'en mémoire.
-import * as C from "./calculs.mjs?v=8dd01d7760";
-import { resume } from "./resume.mjs?v=8dd01d7760";
+import * as C from "./calculs.mjs?v=c4205b1515";
+import { resume } from "./resume.mjs?v=c4205b1515";
 
 const PROPRIETAIRE = location.hostname.split(".")[0], DEPOT = "plan-de-vie";
 const API = `https://api.github.com/repos/${PROPRIETAIRE}/${DEPOT}`;
@@ -89,6 +89,20 @@ export function coupure() {
   if (panne === "github") return ["GitHub ne répond pas bien.", "Nouvel essai dans un instant. Vos coches sont gardées."];
   return ["Pas de connexion.", "Vos coches partiront dès qu’elle revient."];
 }
+
+// ---------- nouvelle version de la page ----------
+// GitHub fait garder la page dix minutes au téléphone : on demande donc la vraie, hors mémoire, et on compare les numéros.
+const EDITION = new URL(import.meta.url).searchParams.get("v");
+if (new URLSearchParams(location.search).get("v") === EDITION) history.replaceState(null, "", location.pathname + location.hash);
+export async function nouvelle() {
+  const r = await fetch(`${location.pathname}?n=${Date.now()}`, { cache: "no-store", signal: AbortSignal.timeout(3000) });
+  const v = r.ok && /page\.mjs\?v=([a-z0-9]+)/.exec(await r.text())?.[1];
+  // Déjà demandée il y a moins d'une minute et toujours pas là : on ne tourne pas en rond.
+  const p = new URLSearchParams(location.search);
+  return v && v !== EDITION && !(p.get("v") === v && Date.now() - p.get("n") < 60_000) ? v : null;
+}
+export const recharger = (v) => location.replace(`${location.pathname}?v=${v}&n=${Date.now()}${location.hash}`);
+export const sansArret = false; // se recharger redemande le mot de passe : jamais en pleine utilisation
 
 // ---------- écran verrouillé ----------
 export async function ouvrir(vue, h) {

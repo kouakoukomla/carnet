@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=8dd01d7760";
-import * as L from "./liaison.mjs?v=8dd01d7760"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=c4205b1515";
+import * as L from "./liaison.mjs?v=c4205b1515"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -130,7 +130,17 @@ async function surveiller() {
     if (r.version !== version && !aEnvoyer.length && !saisies.size && !$("#fiche").open) await charger();
   } catch { relie = false; }
   direSauvegarde();
+  if (L.sansArret && relie) mettreAJour();
   prochain = setTimeout(surveiller, !relie ? 5000 : releve || sauvegarde.etat === "envoi" ? 1500 : 60_000);
+}
+// ---------- nouvelle version ----------
+// La page se remplace toute seule, mais jamais pendant que l'on écrit ou qu'une modification part.
+const occupee = () => aEnvoyer.length || envoiEnCours || saisies.size || $("#fiche").open || (document.activeElement?.matches("input:not([type=checkbox]), textarea, select") && document.activeElement.value);
+async function mettreAJour({ depart = false } = {}) {
+  const v = await L.nouvelle().catch(() => null);
+  if (!v || (!depart && occupee())) return false;
+  L.recharger(v);
+  return true;
 }
 function direSauvegarde() {
   const quand = sauvegarde.quand && new Date(sauvegarde.quand);
@@ -1195,7 +1205,7 @@ function changerDeJour() {
 }
 addEventListener("hashchange", () => { if (!donnees) return; afficher(); scrollTo(0, 0); $("#vue").focus({ preventScroll: true }); });
 addEventListener("pagehide", viderSaisies);
-document.addEventListener("visibilitychange", () => { if (document.hidden) viderSaisies(); else { changerDeJour(); surveiller(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden) viderSaisies(); else { changerDeJour(); surveiller(); mettreAJour(); } });
 setInterval(changerDeJour, 30_000);
 for (const a of $("#menu").children) a.prepend(icone(a.dataset.icone));
 $("#aller").addEventListener("click", () => $("#vue").focus());
@@ -1257,6 +1267,7 @@ async function ouverture() {
   setTimeout(finir, total + 550);
 }
 
+if (await mettreAJour({ depart: true })) await new Promise(() => {}); // l'ancienne page s'arrête ici, la nouvelle arrive
 await L.ouvrir($("#vue"), h);
 ouverture();
 try {
