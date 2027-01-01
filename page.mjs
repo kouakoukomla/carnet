@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=4371d600ac";
-import * as L from "./liaison.mjs?v=4371d600ac"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=23a1d77c74";
+import * as L from "./liaison.mjs?v=23a1d77c74"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -979,8 +979,118 @@ function vueEntreprise() {
         bloc(["entreprise", "objectifs", a, cle], { titre: avecIcone(dessin, nom), nom: `Objectifs ${a}, ${nom.toLowerCase()}`, indice: "Mes objectifs", classe: "carte" })))));
 }
 
+// ---------- Gestion des finances ----------
+const euros = (n) => `${n.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}\u00a0€`;
+const duMois = (m) => `${/^[ao]/.test(C.direMois(m)) ? "d’" : "de "}${C.MOIS[+m.slice(5) - 1]}`;
+let moisBudget = null;
+// Une case de montant : elle s'enregistre en la quittant, et refuse ce qui n'est pas un nombre.
+function caseMontant(chemin, nom, cle, { valeur, negatif = false, indice = "0" }) {
+  const ecrire = () => { const v = valeur(); saisie.value = v === null ? "" : v.toLocaleString("fr-FR", { maximumFractionDigits: 2 }); };
+  const sauver = () => {
+    saisies.delete(sauver);
+    const vide = !saisie.value.trim(), n = C.lireMontant(saisie.value), faux = n === null || (n < 0 && !negatif);
+    saisie.setAttribute("aria-invalid", String(faux));
+    if (faux) { annoncer("Écrivez seulement un montant, par exemple 1250,50."); return; }
+    const neuf = vide || (!n && !negatif) ? null : n;
+    if (neuf !== (lire(chemin) ?? null)) modifier([{ chemin, valeur: neuf }]);
+    ecrire();
+  };
+  const saisie = h("input.montant", { type: "text", inputmode: negatif ? "text" : "decimal", autocomplete: "off", maxlength: 14, "aria-label": nom, "data-cle": cle, placeholder: indice,
+    oninput: () => saisies.add(sauver), onchange: sauver, onfocus: () => saisie.select(),
+    onkeydown: (e) => { if (e.key === "Enter") { const l = [...document.querySelectorAll("#vue .montant")]; (l[l.indexOf(saisie) + 1] ?? saisie).focus(); } } });
+  ecrire();
+  return saisie;
+}
+function carteDuBudget(groupe, titre, mois) {
+  const somme = h("span.chiffres");
+  vivant(() => { somme.textContent = euros(C.sousTotal(donnees, groupe, mois)); });
+  const [a, m] = mois.split("-");
+  return h("div.cadre.poste", null,
+    h("div.poste-tete", null, h("h3", null, titre), somme,
+      h("button.modifier", { type: "button", "aria-label": `Modifier les lignes : ${titre}`, title: "Modifier les lignes", "data-cle": `lignes/${groupe}`, onclick: () => ficheDesLignes(groupe, titre, mois) }, icone("crayon"))),
+    h("ul.postes", null, C.lignesDuBudget(donnees, groupe, mois).map(({ id, nom }) => h("li", null, h("label", null, h("span", null, nom),
+      h("span.saisie-euro", null, caseMontant(["finances", "montants", a, m, id], `${nom}, ${C.direMois(mois)}`, `montant/${id}`, { valeur: () => C.montant(donnees, mois, id) || null }), h("span", { "aria-hidden": "true" }, "€")))))));
+}
+// Renommer, ajouter ou retirer les lignes d'une famille de dépenses.
+function ficheDesLignes(groupe, titre, mois) {
+  const fiche = $("#fiche"), liste = h("div");
+  const rang = (ligne) => {
+    const e = h("input", { type: "text", maxlength: 80, value: ligne?.nom ?? "", placeholder: "Nom de la ligne", "aria-label": ligne ? `Ligne : ${ligne.nom}` : "Nouvelle ligne" });
+    e.ligne = ligne;
+    const r = h("div.rang-ligne", null, e, h("button.modifier", { type: "button", title: "Retirer", "aria-label": `Retirer : ${ligne?.nom ?? "nouvelle ligne"}`, onclick: () => { e.value = ""; r.hidden = true; } }, icone("croix")));
+    return r;
+  };
+  liste.append(...C.lignesDuBudget(donnees, groupe, mois).map(rang));
+  const formulaire = h("form", { onsubmit: (e) => {
+    e.preventDefault();
+    const operations = [];
+    [...liste.querySelectorAll("input")].forEach((champ, i) => {
+      const nom = champ.value.trim().replace(/\s+/g, " "), { ligne } = champ;
+      if (ligne && !nom) operations.push({ chemin: ["finances", "lignes", ligne.id, "retire"], valeur: mois });
+      else if (ligne && nom !== ligne.nom) operations.push({ chemin: ["finances", "lignes", ligne.id, "nom"], valeur: nom });
+      else if (!ligne && nom) operations.push({ chemin: ["finances", "lignes", `n${Date.now().toString(36)}${i}`], valeur: { groupe, nom, ordre: Date.now() + i } });
+    });
+    const avant = structuredClone(donnees.finances?.lignes ?? {}), retirees = operations.filter((o) => o.chemin[3] === "retire");
+    fiche.close();
+    if (operations.length) modifier(operations, { redessiner: true });
+    if (retirees.length) annoncer(`${pluriel(retirees.length, "ligne retirée", "lignes retirées")} à partir ${duMois(mois)}.`, "Annuler", () =>
+      modifier(retirees.map(({ chemin }) => ({ chemin, valeur: avant[chemin[2]]?.retire ?? null })), { redessiner: true }));
+  } },
+    h("h2", { id: "fiche-titre" }, titre), h("p.aide", null, `Changez un nom, ajoutez une ligne ou retirez-la. Une ligne retirée disparaît à partir ${duMois(mois)} ; les mois d’avant ne changent pas.`),
+    liste, h("button.ajouter", { type: "button", onclick: () => { liste.append(rang(null)); $("input", liste.lastChild).focus(); } }, icone("plus"), "Ajouter une ligne"),
+    h("div.actions", null, h("button.bouton.plein", { type: "submit" }, "Enregistrer"), h("button.bouton", { type: "button", onclick: () => fiche.close() }, "Annuler")));
+  fiche.replaceChildren(formulaire);
+  fiche.showModal();
+}
+function vueFinances() {
+  const mois = (moisBudget ??= jour.slice(0, 7)), [a, m] = mois.split("-"), avant = C.decalerMois(mois, -1);
+  const aller = (x) => () => { viderSaisies(); moisBudget = x; afficher(); };
+  const fleche = (n, nom) => { const x = C.decalerMois(mois, n); return h("button.fleche", { type: "button", "aria-label": `${nom} : ${C.direMois(x)}`, "data-cle": `mois-budget/${n}`, onclick: aller(x) }, icone(n < 0 ? "gauche" : "droite")); };
+  const nombres = {}, chiffre = (cle) => (nombres[cle] = h("strong")), phrase = h("p.budget-phrase"), trait = h("div.trait");
+  const solde = caseMontant(["finances", "soldes", a, m], `Solde du compte au début ${duMois(mois)}`, "solde", { negatif: true, valeur: () => lire(["finances", "soldes", a, m]) ?? null });
+  const reprise = h("button.ajouter", { type: "button", "data-cle": "reprendre-mois", onclick: () => {
+    const copie = Object.fromEntries(C.BUDGET.flatMap(([g]) => C.lignesDuBudget(donnees, g, mois)).map(({ id }) => [id, C.montant(donnees, avant, id)]).filter(([, n]) => n));
+    modifier([{ chemin: ["finances", "montants", a, m], valeur: copie }], { redessiner: true });
+    annoncer(`Montants ${duMois(avant)} repris.`, "Annuler", () => modifier([{ chemin: ["finances", "montants", a, m], valeur: null }], { redessiner: true }));
+  } }, icone("plus"), `Reprendre les montants ${duMois(avant)}`);
+  const carte = h("div.verdict.budget-carte", null,
+        h("p.budget-reste", null, h("span", null, "Somme restante"), chiffre("reste")), trait, phrase,
+        h("ul.budget-totaux", null, h("li", null, h("span", null, "Total revenus"), chiffre("revenus")), h("li", null, h("span", null, "Total dépenses"), chiffre("depenses")),
+          h("li", null, h("label", null, h("span", null, "Solde du compte au début du mois"), h("span.saisie-euro", null, solde, h("span", { "aria-hidden": "true" }, "€")))),
+          h("li", null, h("span", null, "Solde prévu à la fin du mois"), chiffre("fin"))));
+  vivant(() => {
+    const b = C.budgetDuMois(donnees, mois), x = C.budgetDuMois(donnees, avant);
+    for (const c of ["revenus", "depenses", "reste", "fin"]) nombres[c].textContent = euros(b[c]);
+    solde.placeholder = b.ecrit ? "0" : b.debut.toLocaleString("fr-FR");
+    nombres.reste.parentElement.dataset.sens = b.reste < 0 ? "moins" : "plus";
+    trait.style.setProperty("--part", b.revenus ? Math.min(1, b.depenses / b.revenus) : b.depenses ? 1 : 0);
+    phrase.textContent = fr(!b.revenus && !b.depenses ? "Écrivez vos revenus et vos dépenses plus bas : les totaux se calculent tout seuls."
+      : b.reste < 0 ? `Les dépenses dépassent les revenus de ${euros(-b.reste)}.`
+      : b.revenus ? `Les dépenses prennent ${pourcent(b.depenses / b.revenus)} des revenus.` : "");
+    reprise.hidden = Boolean(b.revenus || b.depenses) || !(x.revenus || x.depenses);
+  });
+  const lignes = C.MOIS.map((nom, i) => {
+    const x = `${a}-${p2(i + 1)}`, c = [0, 1, 2].map(() => h("td"));
+    vivant(() => { const b = C.budgetDuMois(donnees, x); [b.revenus, b.depenses, b.reste].forEach((n, k) => { c[k].textContent = n ? euros(Math.round(n)) : "–"; }); c[2].dataset.sens = b.reste < 0 ? "moins" : ""; });
+    return h("tr", { class: x === mois && "choisi" }, h("th", { scope: "row" }, h("button.lien", { type: "button", "data-cle": `mois-tableau/${x}`, onclick: () => { aller(x)(); $("#partie-budget").scrollIntoView(); } }, C.majuscule(nom))), c);
+  });
+  const sommes = [0, 1, 2].map(() => h("td"));
+  vivant(() => { const t = C.MOIS.map((_, i) => C.budgetDuMois(donnees, `${a}-${p2(i + 1)}`)); ["revenus", "depenses", "reste"].forEach((c, k) => { sommes[k].textContent = euros(Math.round(t.reduce((s, b) => s + b[c], 0))); }); });
+  return h("div.famille.finances", null,
+    h("section.accueil", { "aria-label": "Gestion des finances" }, h("h2.titre-plan", null, accentuer("Gestion des finances"))),
+    partie("budget", C.majuscule(C.direMois(mois)), { nav: h("div.mois-nav", null, fleche(-1, "Mois précédent"), fleche(1, "Mois suivant")) },
+      carte,
+      reprise),
+    partie("revenus-mois", "Vos revenus", {}, carteDuBudget("revenus", "Revenus du mois", mois)),
+    partie("depenses-mois", "Vos dépenses", {}, h("div.postes-grille", null, C.BUDGET.slice(1).map(([g, titre]) => carteDuBudget(g, titre, mois)))),
+    partie("budget-annuel", `Budget prévisionnel ${a}`, { aide: "Touchez un mois pour l’ouvrir. Ici, les montants sont arrondis à l’euro." },
+      h("div.cadre.annee-cadre", null, h("table.annee-budget", null,
+        h("thead", null, h("tr", null, ["Mois", "Revenus", "Dépenses", "Reste"].map((t) => h("th", { scope: "col" }, t)))), h("tbody", null, lignes),
+        h("tfoot", null, h("tr", null, h("th", { scope: "row" }, "Total"), sommes))))));
+}
+
 // ---------- affichage ----------
-const VUES = { plus: vuePlus, famille: vueFamille, entreprise: vueEntreprise, rapport: vueFamille, "objectifs-famille": vueFamille, declarations: vueDeclarations, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
+const VUES = { plus: vuePlus, famille: vueFamille, entreprise: vueEntreprise, finances: vueFinances, rapport: vueFamille, "objectifs-famille": vueFamille, declarations: vueDeclarations, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
 let adresseVue;
 function afficher() {
   viderSaisies();
@@ -992,11 +1102,11 @@ function afficher() {
   // L'entrée animée ne joue qu'en changeant de page, jamais après une simple modification.
   $("#vue").classList.toggle("entree", adresseVue !== location.hash);
   adresseVue = location.hash;
-  const volet = { famille: "#famille", rapport: "#famille", "objectifs-famille": "#famille", entreprise: "#entreprise" }[nom] ?? "#declarations";
+  const volet = { famille: "#famille", rapport: "#famille", "objectifs-famille": "#famille", entreprise: "#entreprise", finances: "#finances" }[nom] ?? "#declarations";
   $("#avatar").replaceChildren(donnees.portrait ? h("img", { src: donnees.portrait, alt: "" }) : (donnees.prenom ?? "").slice(0, 1).toUpperCase());
   const actif = { compte: "comptes", rapport: "famille", "objectifs-famille": "famille" }[nom] ?? nom;
   for (const a of $("#volets").children) {
-    if (a.hash !== "#declarations") a.textContent = nomDuVolet(a.hash.slice(1));
+    if (["#famille", "#entreprise"].includes(a.hash)) a.textContent = nomDuVolet(a.hash.slice(1));
     if (a.hash === volet) a.setAttribute("aria-current", "true");
     else a.removeAttribute("aria-current");
   }

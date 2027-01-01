@@ -317,10 +317,54 @@ export function pointsDe(enfant) {
     .sort((a, b) => rang(a.cle.slice(2)) - rang(b.cle.slice(2)) || (a.ordre ?? 0) - (b.ordre ?? 0));
 }
 
+// ---------- finances ----------
+// Le modèle de budget : des lignes de revenus, puis des dépenses rangées par famille.
+// Les données ne gardent que les montants, et les lignes renommées, ajoutées ou retirées.
+export const BUDGET = [
+  ["revenus", "Revenus", ["Salaire net 1", "Salaire net 2", "Allocations familiales", "Revenus locatifs", "Autres revenus 1", "Autres revenus 2", "Autres revenus 3"]],
+  ["dons", "Dons, offrandes, cadeaux", ["Dîme", "Offrande", "Aide familiale", "Don associations ou autre"]],
+  ["epargne", "Épargne", ["Somme à mettre de côté", "Épargne enfant"]],
+  ["dettes", "Taxes et dettes", ["Impôts sur le revenu", "Remboursement mensuel crédit"]],
+  ["maison", "Dépenses courantes maison", ["Frais gestion comptes", "Loyer", "Électricité et gaz", "Téléphone fixe", "Téléphone mobile", "Courses alimentaires", "Transport", "Essence", "Assurance voiture", "Assurance maison"]],
+  ["besoins", "Besoins personnels", ["Abonnement salle de sport", "Argent de poche", "Restauration professionnelle", "Développement personnel"]],
+  ["loisirs", "Loisirs et divers", ["Sorties (cinéma, piscine, musée)", "Voyages et vacances"]],
+  ["enfants", "Dépenses liées aux enfants", ["Frais scolaires", "Cantine", "Sorties", "Vêtements"]],
+];
+// Lignes d'une famille pour un mois. Une ligne retirée reste dans les mois d'avant.
+export function lignesDuBudget(donnees, groupe, mois) {
+  const ecrites = donnees.finances?.lignes ?? {};
+  const modele = BUDGET.find(([g]) => g === groupe)[2].map((nom, i) => ({ id: `${groupe}${i + 1}`, nom, ordre: i + 1, ...ecrites[`${groupe}${i + 1}`] }));
+  const ajoutees = Object.entries(ecrites).filter(([id, x]) => x.groupe === groupe && !modele.some((m) => m.id === id)).map(([id, x]) => ({ id, ...x }));
+  return [...modele, ...ajoutees.sort((a, b) => (a.ordre ?? 0) - (b.ordre ?? 0))].filter((x) => x.nom && (!x.retire || mois < x.retire));
+}
+const centimes = (n) => Math.round(n * 100) / 100;
+export const montant = (donnees, mois, id) => Number(donnees.finances?.montants?.[mois.slice(0, 4)]?.[mois.slice(5)]?.[id]) || 0;
+export const sousTotal = (donnees, groupe, mois) => centimes(lignesDuBudget(donnees, groupe, mois).reduce((s, x) => s + montant(donnees, mois, x.id), 0));
+const soldeEcrit = (donnees, mois) => donnees.finances?.soldes?.[mois.slice(0, 4)]?.[mois.slice(5)];
+// Le solde de départ est celui écrit, sinon ce qui restait à la fin du mois d'avant.
+export function budgetDuMois(donnees, mois) {
+  const f = donnees.finances ?? {};
+  const remplis = [f.montants, f.soldes].flatMap((x) => Object.entries(x ?? {}).flatMap(([a, m]) => Object.keys(m).map((k) => `${a}-${k}`))).sort();
+  let fin = 0, r;
+  for (let m = remplis[0] < mois ? remplis[0] : mois; ; m = decalerMois(m, 1)) {
+    const ecrit = soldeEcrit(donnees, m), revenus = sousTotal(donnees, "revenus", m);
+    const depenses = centimes(BUDGET.slice(1).reduce((s, [g]) => s + sousTotal(donnees, g, m), 0));
+    const debut = Number.isFinite(ecrit) ? ecrit : fin;
+    fin = centimes(debut + revenus - depenses);
+    r = { mois: m, ecrit: Number.isFinite(ecrit), debut, revenus, depenses, reste: centimes(revenus - depenses), fin };
+    if (m >= mois) return r;
+  }
+}
+// « 1 250,50 € » devient 1250.5 ; null si ce n'est pas un montant.
+export function lireMontant(texte) {
+  const t = String(texte).replace(/[\s\u00a0\u202f€]/g, "").replace(",", ".");
+  return t === "" ? 0 : /^-?\d{1,9}(\.\d{1,2})?$/.test(t) ? Number(t) : null;
+}
+
 // ---------- modifications ----------
 // Une modification = un chemin dans les données et une valeur (null efface).
 // Deux pages ouvertes ne s'écrasent donc pas : chacune n'envoie que ce qu'elle change.
-const RUBRIQUES = new Set(["objectifs", "coches", "comptes", "priorites", "eloge", "bilans", "visions", "personnelle", "smart", "taches", "freins", "suivi", "annuels", "famille", "entreprise"]);
+const RUBRIQUES = new Set(["objectifs", "coches", "comptes", "priorites", "eloge", "bilans", "visions", "personnelle", "smart", "taches", "freins", "suivi", "annuels", "famille", "entreprise", "finances"]);
 const INTERDITS = new Set(["__proto__", "prototype", "constructor"]);
 const CLE = /^[\p{L}\p{N}_-]{1,60}$/u;
 
