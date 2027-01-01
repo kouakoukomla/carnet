@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=e8566af681";
-import * as L from "./liaison.mjs?v=e8566af681"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=c120ddc3ba";
+import * as L from "./liaison.mjs?v=c120ddc3ba"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -25,6 +25,7 @@ const TRACES = {
   crayon: "M4 20l1.2-4.6L16.4 4.2l3.4 3.4L8.6 18.8zM13.8 6.8l3.4 3.4",
   gauche: "M15 5l-7 7 7 7",
   droite: "M9 5l7 7-7 7",
+  sortie: "M7 17L17 7M8.500 7H17v8.500",
   plus: "M12 5v14M5 12h14",
   moins: "M5 12h14",
   croix: "M6 6l12 12M18 6L6 18",
@@ -191,20 +192,29 @@ const boutonAjouter = (compte) =>
 // ---------- Mes déclarations ----------
 function vueDeclarations() {
   return [accueil(), h("section.partie.declare", { "aria-label": "Mes déclarations, compte par compte" },
+    h("h2.titre-plan", null, accentuer("Mes déclarations")),
     comptesTries().filter(([cle]) => declarationsDe(cle).length).map(([cle, c]) => h("div.cadre.declaration", null,
       h("h3", null, h("span.numero-titre", null, String(c.ordre), h("span.cache", null, ". ")), h("a", { href: `#compte/${cle}` }, c.titre)),
       declarations(cle)))),
     boutonAjouter()];
 }
-// Le titre, le verset et les raccourcis.
+// La page de garde : portrait dans une bulle, nom, verset, comptes et grands liens.
+const BULLES = { spirituel: "foi", conjugal: "coeur", finances: "argent", intellectuel: "livre", parental: "enfant" };
 function accueil() {
-  const rond = (nom, texte, vers) => h("a.raccourci", { href: vers }, h("span.rond", null, icone(nom)), texte);
-  return h("section.accueil", { "aria-label": "Mes déclarations" },
-    h("h2.titre-plan", null, accentuer("Mes déclarations")),
-    h("blockquote.verset.affiche", null, donnees.portrait && h("img", { src: donnees.portrait, alt: "" }), h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12"),
-      h("button.lancer", { type: "button", "data-cle": "raccourci/ajouter", onclick: () => ouvrirFiche(null) }, h("span", null, icone("plus")), "Ajouter une déclaration")),
-    h("div.raccourcis", null,
-      rond("oeil", "Vision", "#vision"), rond("bilan", "Bilans", "#bilans"), rond("etoile", "Priorités", "#priorites")));
+  const contenu = (nom, titre, aide) => [h("span.carreau", null, icone(nom)), h("span.texte", null, h("strong", null, titre), h("small", null, aide)), icone("sortie")];
+  const verre = (cle, ...reste) => h("li", null, h("a.verre", { href: `#${cle}` }, ...contenu(...reste)));
+  return h("section.garde", { "aria-label": "Page de garde" },
+    h("p.garde-annee", null, `Plan de vie · ${new Date().getFullYear()}`),
+    donnees.portrait && h("div.prisme", null, h("span.bulle-photo", null, h("img", { src: donnees.portrait, width: 480, height: 480, alt: "" }))),
+    h("h2.garde-nom", null, accentuer([donnees.prenom, donnees.famille?.nom].filter(Boolean).join(" ") || "Plan de vie")),
+    h("p.garde-verset", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse. ", h("cite", null, "Psaume 90:12")),
+    h("ul.garde-comptes", null, Object.entries(BULLES).filter(([cle]) => donnees.comptes[cle]).map(([cle, nom]) =>
+      h("li", null, h("a", { href: `#compte/${cle}`, "aria-label": donnees.comptes[cle].titre, title: donnees.comptes[cle].titre }, icone(nom))))),
+    h("ul.garde-liens", null,
+      h("li", null, h("button.verre", { type: "button", "data-cle": "raccourci/ajouter", onclick: () => ouvrirFiche(null) }, ...contenu("plus", "Ajouter une déclaration", "Une phrase, un compte, et c’est noté"))),
+      verre("objectifs", "cible", "Mes objectifs", "Où j’en suis cette année"),
+      verre("comptes", "comptes", "Mes 9 comptes", "De là où je suis à là où je veux être"),
+      SUITE.map((ligne) => verre(...ligne))));
 }
 // Sur petit écran, « Plus » mène aux parties qui n'ont pas leur place dans la barre du bas.
 const SUITE = [["vision", "oeil", "Ma vision", "Vision personnelle, objectifs SMART, tâches, freins"], ["bilans", "bilan", "Bilans", "Mes objectifs de l’année en chiffres, réussites, défis, leçons"], ["priorites", "etoile", "Priorités et éloge", "Ce qui compte le plus pour moi"]];
