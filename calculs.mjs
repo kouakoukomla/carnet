@@ -361,10 +361,38 @@ export function lireMontant(texte) {
   return t === "" ? 0 : /^-?\d{1,9}(\.\d{1,2})?$/.test(t) ? Number(t) : null;
 }
 
+// ---------- méditation de la Bible ----------
+// Une page par jour depuis le 1er janvier 2026 : passage, notes, case « j'ai médité ».
+export const DEBUT_MEDITATION = "2026-01-01";
+export const pageDuJour = (donnees, jour) => donnees.meditation?.[jour.slice(0, 4)]?.[jour.slice(5)] ?? {};
+// Un jour compte quand la case est cochée ou qu'une note est écrite.
+export const aMedite = (donnees, jour) => { const p = pageDuJour(donnees, jour); return Boolean(p.fait || p.note?.trim()); };
+export function bilanMeditation(donnees, annee, jour) {
+  const total = joursDeLAnnee(+annee), present = jour.slice(0, 4);
+  const ecoules = present > annee ? total : present < annee ? 0 : numeroDuJour(jour);
+  const mois = MOIS.map((_, i) => ({ faits: 0, total: joursDuMois(+annee, i + 1) })), livres = new Map();
+  let faits = 0, notes = 0, suite = 0, meilleure = 0;
+  for (let n = 0, j = `${annee}-01-01`; n < ecoules; n++, j = decaler(j, 1)) {
+    if (!aMedite(donnees, j)) { suite = 0; continue; }
+    const p = pageDuJour(donnees, j);
+    faits++;
+    mois[+j.slice(5, 7) - 1].faits++;
+    if (p.note?.trim()) notes++;
+    meilleure = Math.max(meilleure, ++suite);
+    // « 1 Jean 3.16 ; Psaume 23 » : on garde le nom des livres.
+    const noms = new Set(String(p.passage ?? "").split(/[;\n]/).map((x) => x.match(/^\s*((?:[1-3]\s*)?\p{L}[\p{L}\s.'’-]*?)\s*\d/u)?.[1]?.trim()).filter(Boolean));
+    for (const nom of noms) { const cle = nom.toLocaleLowerCase("fr"), l = livres.get(cle) ?? { nom: majuscule(nom), jours: 0 }; l.jours++; livres.set(cle, l); }
+  }
+  // La série en cours tient encore si la page d'aujourd'hui n'est pas faite.
+  let serieActuelle = 0;
+  for (let j = aMedite(donnees, jour) ? jour : decaler(jour, -1); j >= DEBUT_MEDITATION && aMedite(donnees, j); j = decaler(j, -1)) serieActuelle++;
+  return { total, ecoules, faits, notes, meilleure, serie: serieActuelle, mois, livres: [...livres.values()].sort((a, b) => b.jours - a.jours || a.nom.localeCompare(b.nom, "fr")) };
+}
+
 // ---------- modifications ----------
 // Une modification = un chemin dans les données et une valeur (null efface).
 // Deux pages ouvertes ne s'écrasent donc pas : chacune n'envoie que ce qu'elle change.
-const RUBRIQUES = new Set(["objectifs", "coches", "comptes", "priorites", "eloge", "bilans", "visions", "personnelle", "smart", "taches", "freins", "suivi", "annuels", "famille", "entreprise", "finances"]);
+const RUBRIQUES = new Set(["objectifs", "coches", "comptes", "priorites", "eloge", "bilans", "visions", "personnelle", "smart", "taches", "freins", "suivi", "annuels", "famille", "entreprise", "finances", "meditation"]);
 const INTERDITS = new Set(["__proto__", "prototype", "constructor"]);
 const CLE = /^[\p{L}\p{N}_-]{1,60}$/u;
 

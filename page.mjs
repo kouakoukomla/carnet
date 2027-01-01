@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=54def4e7ff";
-import * as L from "./liaison.mjs?v=54def4e7ff"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=88f8589dff";
+import * as L from "./liaison.mjs?v=88f8589dff"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -37,6 +37,7 @@ const TRACES = {
   famille: "M8.500 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6M2.800 19.500c0-3.300 2.500-5.500 5.700-5.500s5.700 2.200 5.700 5.500M16.500 8a2.400 2.400 0 1 0 0 4.800a2.400 2.400 0 0 0 0-4.800M17 15c2.500 0 4.200 1.700 4.200 4.500",
   coeur: "M12 20S3.5 15 3.5 9.2A4.7 4.7 0 0 1 12 6.5a4.7 4.7 0 0 1 8.5 2.7C20.5 15 12 20 12 20",
   livre: "M12 6.5C10 5 7 4.5 3.5 5v13.500C7 18 10 18.500 12 20c2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500v13",
+  bible: "M6 3.500h12v17H6zM12 7.500v8M9.500 10h5",
   boussole: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M15.8 8.2l-2.200 5.400-5.400 2.200 2.200-5.400z",
   mallette: "M4 8h16v11.500H4zM9 8V5h6v3M4 13h16M12 12v2",
   argent: "M4 7.500h14.500a1.500 1.500 0 0 1 1.500 1.500v9.500H5.500A1.500 1.500 0 0 1 4 17zM4 7.500L16 4v3.500M16 13.500h.01",
@@ -205,7 +206,7 @@ const nomComplet = () => [donnees.prenom, donnees.famille?.nom].filter(Boolean).
 function vueAccueil() {
   return h("section.garde", { "aria-label": "Accueil" },
     h("h2.titre-plan", null, accentuer(nomComplet())), h("p.aide", null, "Touchez une icône pour l’ouvrir."),
-    icones([["plan", "boussole", "Plan de vie"], ["famille", "famille", nomDuVolet("famille")], ["entreprise", "mallette", nomDuVolet("entreprise")], ["finances", "argent", "Gestion des finances"]]),
+    icones([["plan", "boussole", "Plan de vie"], ["famille", "famille", nomDuVolet("famille")], ["entreprise", "mallette", nomDuVolet("entreprise")], ["finances", "argent", "Gestion des finances"], ["meditation", "bible", "Méditation journalière de la Bible"]]),
     h("blockquote.garde-verset", null, h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12")));
 }
 function vuePlan() {
@@ -1078,8 +1079,86 @@ function vueFinances() {
         h("tfoot", null, h("tr", null, h("th", { scope: "row" }, "Total"), sommes))))));
 }
 
+// ---------- Méditation journalière de la Bible ----------
+let jourMedite = null;
+const moisDeplies = new Set(), notesDepliees = new Set();
+const depliable = (ouverts, cle, titre, droite, contenu) => h("details.mois-plie", { open: ouverts.has(cle), ontoggle: (e) => { if (e.target.open) ouverts.add(cle); else ouverts.delete(cle); } },
+  h("summary", { "data-cle": `plie/${cle}` }, h("strong", null, titre), droite), contenu);
+function vueMeditation() {
+  const present = jour.slice(0, 4), d = (jourMedite ??= jour), a = d.slice(0, 4), base = ["meditation", a, d.slice(5)];
+  const aller = (x) => { viderSaisies(); jourMedite = x; moisDeplies.add(x.slice(0, 7)); afficher(); };
+  const ouvrirPage = (x) => () => { aller(x); $("#partie-page-du-jour").scrollIntoView(); };
+  if (!moisDeplies.size) moisDeplies.add(d.slice(0, 7));
+  const total = C.joursDeLAnnee(+a), fleche = (n, nom) => {
+    const x = C.decaler(d, n), hors = x < C.DEBUT_MEDITATION || x.slice(0, 4) > present;
+    return h("button.fleche", { type: "button", disabled: hors, "aria-label": `${nom} : ${C.direJour(x)}`, "data-cle": `jour-medite/${n}`, onclick: () => aller(x) }, icone(n < 0 ? "gauche" : "droite"));
+  };
+  const coche = h("input.case", { type: "checkbox", disabled: d > jour, "data-cle": "medite", onchange: () => modifier([{ chemin: [...base, "fait"], valeur: coche.checked ? jour : null }]) });
+  vivant(() => { coche.checked = Boolean(C.pageDuJour(donnees, d).fait); });
+  const champ = (cle, titre, indice, rangs) => h("label.champ", null, h("span", null, titre), zone([...base, cle], { nom: `${titre}, ${C.direJour(d)}`, rangs, indice }));
+  // Le calendrier : un bouton par jour, rempli quand la méditation est faite.
+  const mois = C.MOIS.map((nom, i) => {
+    const m = `${a}-${p2(i + 1)}`, compte = h("span.chiffres"), jours = Array.from({ length: C.joursDuMois(+a, i + 1) }, (_, n) => {
+      const x = `${m}-${p2(n + 1)}`;
+      return h("button.jour-medite", { type: "button", "data-cle": `jour/${x}`, class: [x === d && "choisi", x === jour && "auj", x > jour && "futur"].filter(Boolean).join(" ") || null, onclick: ouvrirPage(x) }, String(n + 1));
+    });
+    jours[0].style.gridColumnStart = (C.versDate(`${m}-01`).getDay() + 6) % 7 + 1;
+    vivant(() => {
+      let faits = 0;
+      jours.forEach((b, n) => { const x = `${m}-${p2(n + 1)}`, fait = x <= jour && C.aMedite(donnees, x); faits += fait; b.classList.toggle("fait", fait); b.setAttribute("aria-label", `${C.direJour(x)}${fait ? ", médité" : ""}`); });
+      compte.textContent = `${faits} sur ${jours.length}`;
+    });
+    return depliable(moisDeplies, m, C.majuscule(nom), compte, h("div.jours-medites", null, ["L", "M", "M", "J", "V", "S", "D"].map((x) => h("span", { "aria-hidden": "true" }, x)), jours));
+  });
+  // Le bilan se calcule seul.
+  const nombres = {}, score = (cle, nom) => h("div", null, (nombres[cle] = h("strong")), h("span", null, nom)),
+    scores = h("div.scores", null, score("faits", "jours médités"), score("serie", a === present ? "jours de suite" : "meilleure série"), score("notes", "jours avec notes")), phrases = h("div.bilan-phrases"), trait = h("div.trait"), colonnes = C.MOIS.map(() => [h("span.colonne"), h("span.nombre")]);
+  vivant(() => {
+    const b = C.bilanMeditation(donnees, a, jour), haut = Math.max(...b.mois.map((x) => x.faits));
+    nombres.faits.textContent = nb(b.faits);
+    nombres.serie.textContent = nb(a === present ? b.serie : b.meilleure);
+    nombres.notes.textContent = nb(b.notes);
+    trait.style.setProperty("--part", b.faits / b.total);
+    b.mois.forEach((x, i) => { colonnes[i][0].style.setProperty("--part", x.faits / x.total); colonnes[i][1].textContent = x.faits || ""; });
+    const fort = C.MOIS.filter((_, i) => haut && b.mois[i].faits === haut), livres = b.livres.slice(0, 3).map((l) => `${l.nom} (${pluriel(l.jours, "jour")})`);
+    phrases.replaceChildren(...(!b.faits ? [a === present ? "Le bilan se remplira au fil de vos méditations." : `Aucune méditation notée en ${a} pour l’instant.`] : [
+      `Vous avez médité ${pluriel(b.faits, "jour")} sur ${nb(b.ecoules)}${a === present ? " depuis le 1er janvier" : ""}, soit ${b.faits * 100 < b.ecoules ? "moins de 1 %" : pourcent(b.faits / b.ecoules)}.`,
+      `Votre plus longue série : ${pluriel(b.meilleure, "jour")} de suite.`,
+      fort.length < 4 && `${fort.length > 1 ? "Vos mois les plus réguliers" : "Votre mois le plus régulier"} : ${fort.join(", ")}.`,
+      livres.length && `Les livres les plus médités : ${livres.join(", ")}.`,
+    ]).filter(Boolean).map((t) => h("p", null, fr(t))));
+  });
+  // Relire ses notes, mois par mois.
+  const relecture = h("div.relecture");
+  let vues = null;
+  vivant(() => {
+    const pages = Object.entries(donnees.meditation?.[a] ?? {}).filter(([, p]) => p.note?.trim() || p.passage?.trim()).sort(([x], [y]) => x.localeCompare(y)), etat = JSON.stringify(pages);
+    if (etat === vues) return;
+    vues = etat;
+    const parMois = Map.groupBy ? Map.groupBy(pages, ([x]) => x.slice(0, 2)) : pages.reduce((m, p) => m.set(p[0].slice(0, 2), [...(m.get(p[0].slice(0, 2)) ?? []), p]), new Map());
+    relecture.replaceChildren(...(pages.length ? [...parMois].map(([m, liste]) => depliable(notesDepliees, `notes-${a}-${m}`, C.majuscule(C.MOIS[+m - 1]), h("span.chiffres", null, pluriel(liste.length, "page")),
+      h("ul.pages-notees", null, liste.map(([x, p]) => h("li", null, h("button.lien", { type: "button", "data-cle": `relire/${x}`, onclick: ouvrirPage(`${a}-${x}`) }, C.majuscule(C.direJour(`${a}-${x}`, { annee: false }))),
+        p.passage?.trim() && h("strong", null, p.passage), p.note?.trim() && h("p", null, p.note)))))) : [h("p.aide", null, "Vos notes apparaîtront ici.")]));
+  });
+  const annees = Array.from({ length: +present - 2026 + 1 }, (_, i) => String(2026 + i));
+  return h("div.famille.meditation", null,
+    h("section.accueil", { "aria-label": "Méditation journalière de la Bible" }, h("h2.titre-plan", null, accentuer("Méditation journalière de la Bible"))),
+    h("div.annees", { role: "group", "aria-label": "Année" }, annees.map((x) => h("button", { type: "button", "aria-pressed": String(x === a), "data-cle": `annee-medite/${x}`, onclick: () => aller(x === present ? jour : `${x}-01-01`) }, x))),
+    partie("page-du-jour", C.majuscule(C.direJour(d)), { nav: h("div.mois-nav", null, fleche(-1, "Jour précédent"), fleche(1, "Jour suivant")) },
+      h("div.cadre.page-meditee", null,
+        h("p.aide", null, `Jour ${C.numeroDuJour(d)} sur ${total}`, d !== jour && h("button.lien", { type: "button", "data-cle": "revenir-aujourdhui", onclick: () => aller(jour) }, "Revenir à aujourd’hui")),
+        champ("passage", "Passage de la Bible", "Par exemple : Jean 3.16", 1),
+        champ("note", "Mes notes", "Ce que je retiens de ma méditation…", 6),
+        h("label.medite", null, coche, h("span", null, d > jour ? "Ce jour n’est pas encore arrivé" : "J’ai médité ce jour")))),
+    partie("annee-meditee", `Mes ${total} jours de ${a}`, { aide: "Touchez un jour pour ouvrir sa page. Un jour se colore quand vous cochez la case ou écrivez une note." }, h("div.mois-medites", null, mois)),
+    partie("bilan-medite", `Bilan ${a}`, {},
+      h("div.verdict", null, scores, trait, phrases),
+      h("div.cadre", null, h("h3", null, "Mois par mois"), h("ol.douze.douze-bilan", null, colonnes.map(([c, n], i) => h("li", null, h("span.puits", null, c), n, h("span", null, MOIS_COURTS[i])))))),
+    partie("relire-notes", "Relire mes notes", {}, relecture));
+}
+
 // ---------- affichage ----------
-const VUES = { accueil: vueAccueil, plan: vuePlan, plus: vuePlus, famille: vueFamille, entreprise: vueEntreprise, finances: vueFinances, rapport: vueFamille, "objectifs-famille": vueFamille, declarations: vueDeclarations, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
+const VUES = { accueil: vueAccueil, plan: vuePlan, plus: vuePlus, famille: vueFamille, entreprise: vueEntreprise, finances: vueFinances, meditation: vueMeditation, rapport: vueFamille, "objectifs-famille": vueFamille, declarations: vueDeclarations, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
 let adresseVue;
 function afficher() {
   viderSaisies();
@@ -1092,7 +1171,7 @@ function afficher() {
   $("#vue").classList.toggle("entree", adresseVue !== location.hash);
   adresseVue = location.hash;
   // La rubrique ouverte : elle seule est à l'écran, avec le retour vers les icônes.
-  const rubrique = { accueil: "accueil", famille: "famille", rapport: "famille", "objectifs-famille": "famille", entreprise: "entreprise", finances: "finances" }[nom] ?? "plan", dedans = rubrique === "plan" && nom !== "plan";
+  const rubrique = { accueil: "accueil", famille: "famille", rapport: "famille", "objectifs-famille": "famille", entreprise: "entreprise", finances: "finances", meditation: "meditation" }[nom] ?? "plan", dedans = rubrique === "plan" && nom !== "plan";
   $("#chemin").hidden = nom === "accueil";
   $("#chemin").replaceChildren(h("a", { href: "#accueil" }, icone("gauche"), "Accueil"), ...(dedans ? [h("a", { href: "#plan" }, "Plan de vie")] : []));
   $("#menu").hidden = !dedans;

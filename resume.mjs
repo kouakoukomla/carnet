@@ -1,5 +1,5 @@
 // Fabrique README.md : le résumé du plan, lisible sur github.com (téléphone compris) une fois connecté.
-import * as C from "./calculs.mjs?v=54def4e7ff";
+import * as C from "./calculs.mjs?v=88f8589dff";
 
 const uneLigne = (t) => t.replace(/\s+/g, " ").trim();
 
@@ -44,6 +44,11 @@ export function resume(donnees, maintenant = new Date()) {
     l.push("", `## Entreprise ${e.nom ?? ""}`.trim());
     const rubriques = [["Vision", e.vision], ["Mission", e.mission], ...Object.entries(e.objectifs ?? {}).flatMap(([a, o]) => [["Court terme", o.ct], ["Moyen terme", o.mt], ["Long terme", o.lt]].map(([nom, v]) => [`Objectifs ${a}, ${nom.toLowerCase()}`, v]))];
     for (const [titre, v] of rubriques) if (lignes(v).length) l.push("", `### ${titre}`, "", ...lignes(v).map((x) => `- ${uneLigne(x)}`));
+  }
+
+  for (const annee of Object.keys(donnees.meditation ?? {}).sort()) {
+    const b = C.bilanMeditation(donnees, annee, jour);
+    if (b.faits) l.push("", `## Méditation de la Bible ${annee}`, "", `${b.faits} jours médités sur ${b.ecoules}, plus longue série : ${b.meilleure}.`);
   }
 
   l.push("", "## Mes déclarations");
