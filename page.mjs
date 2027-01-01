@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=c341dabe38";
-import * as L from "./liaison.mjs?v=c341dabe38"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=54def4e7ff";
+import * as L from "./liaison.mjs?v=54def4e7ff"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -37,6 +37,8 @@ const TRACES = {
   famille: "M8.500 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6M2.800 19.500c0-3.300 2.500-5.500 5.700-5.500s5.700 2.200 5.700 5.500M16.500 8a2.400 2.400 0 1 0 0 4.800a2.400 2.400 0 0 0 0-4.800M17 15c2.500 0 4.200 1.700 4.200 4.500",
   coeur: "M12 20S3.5 15 3.5 9.2A4.7 4.7 0 0 1 12 6.5a4.7 4.7 0 0 1 8.5 2.7C20.5 15 12 20 12 20",
   livre: "M12 6.5C10 5 7 4.5 3.5 5v13.500C7 18 10 18.500 12 20c2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500v13",
+  boussole: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M15.8 8.2l-2.200 5.400-5.400 2.200 2.200-5.400z",
+  mallette: "M4 8h16v11.500H4zM9 8V5h6v3M4 13h16M12 12v2",
   argent: "M4 7.500h14.500a1.500 1.500 0 0 1 1.500 1.500v9.500H5.500A1.500 1.500 0 0 1 4 17zM4 7.500L16 4v3.500M16 13.500h.01",
   foi: "M12 3.500v17M6.500 9h11",
   drapeau: "M6 21V4M6 5h11.500l-2.500 4 2.500 4H6",
@@ -203,13 +205,13 @@ const nomComplet = () => [donnees.prenom, donnees.famille?.nom].filter(Boolean).
 function vueAccueil() {
   return h("section.garde", { "aria-label": "Accueil" },
     h("h2.titre-plan", null, accentuer(nomComplet())), h("p.aide", null, "Touchez une icône pour l’ouvrir."),
-    icones([["plan", "livre", "Plan de vie"], ["famille", "famille", nomDuVolet("famille")], ["entreprise", "drapeau", nomDuVolet("entreprise")], ["finances", "argent", "Gestion des finances"]]),
+    icones([["plan", "boussole", "Plan de vie"], ["famille", "famille", nomDuVolet("famille")], ["entreprise", "mallette", nomDuVolet("entreprise")], ["finances", "argent", "Gestion des finances"]]),
     h("blockquote.garde-verset", null, h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12")));
 }
 function vuePlan() {
   return h("section.garde", { "aria-label": "Plan de vie" },
     h("div.garde-carte", null,
-      h("div.garde-tete", null, h("span.carreau", null, icone("livre")), h("div", null, h("h2.garde-nom", null, accentuer(nomComplet())), h("p", null, "Plan de vie"))),
+      h("div.garde-tete", null, h("span.carreau", null, icone("boussole")), h("div", null, h("h2.garde-nom", null, accentuer(nomComplet())), h("p", null, "Plan de vie"))),
       donnees.portrait && h("div.garde-photo", null, h("img", { src: donnees.portrait, width: 520, height: 520, alt: "" }))),
     icones([["declarations", "livre", "Mes déclarations"], ["objectifs", "cible", "Mes objectifs"], ["comptes", "comptes", "Mes comptes"], ...SUITE]));
 }

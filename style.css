@@ -1018,6 +1018,20 @@ textarea, .visions textarea, .vide textarea, .lisible .bloc textarea { border-ra
   body:has(#menu[hidden]) .pied { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
   body:has(#menu[hidden]) .message p { bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
 }
+/* chaque icône a sa couleur */
+.icones [href="#plan"] { --teinte: #1769e8; }
+.icones [href="#famille"] { --teinte: #d6336c; }
+.icones [href="#entreprise"] { --teinte: #6a3fd8; }
+.icones [href="#finances"] { --teinte: #14804a; }
+.icones [href="#declarations"] { --teinte: #1769e8; }
+.icones [href="#objectifs"] { --teinte: #c2410c; }
+.icones [href="#comptes"] { --teinte: #0f7c8a; }
+.icones [href="#vision"] { --teinte: #6a3fd8; }
+.icones [href="#bilans"] { --teinte: #14804a; }
+.icones [href="#priorites"] { --teinte: #a16207; }
+.icones a { background: linear-gradient(160deg, color-mix(in srgb, var(--teinte) 20%, #fff), color-mix(in srgb, var(--teinte) 7%, #fff)); }
+.icones a:hover { background: color-mix(in srgb, var(--teinte) 24%, #fff); }
+.icones .carreau { background: var(--teinte); color: #fff; }
 @media (min-width: 48rem) { .icones { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); } }
 
 /* page verrouillée (téléphone) : noire, écrits blancs, portrait dans telephone/verrou.webp */
