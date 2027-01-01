@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=73137dbd63";
-import * as L from "./liaison.mjs?v=73137dbd63"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=75a0dbd164";
+import * as L from "./liaison.mjs?v=75a0dbd164"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -203,9 +203,11 @@ function vueDeclarations() {
 // L'écran d'accueil et la page « Plan de vie » ne montrent que des icônes : rien du contenu avant de l'ouvrir.
 const icones = (liste) => h("nav.icones", { "aria-label": "Ouvrir" }, liste.map(([cle, nom, titre]) => h("a", { href: `#${cle}` }, h("span.carreau", null, icone(nom)), h("strong", null, titre))));
 const nomComplet = () => [donnees.prenom, donnees.famille?.nom].filter(Boolean).join(" ") || "Plan de vie";
-// L'écran d'accueil : les icônes et le verset, sur fond blanc.
+// L'écran d'accueil : une affiche sombre avec le titre, les icônes et le verset.
 function vueAccueil() {
-  return h("div.nuit", null, icones([["plan", "boussole", "Plan de vie"], ["famille", "famille", nomDuVolet("famille")], ["entreprise", "mallette", nomDuVolet("entreprise")], ["finances", "argent", "Gestion des finances"], ["meditation", "bible", "Méditation journalière de la Bible"]]),
+  return h("div.affiche", null,
+    h("h2.affiche-titre", null, h("strong", null, "Plan de vie"), " ", h("span", null, nomComplet()), " ", h("b", null, `En ${jour.slice(0, 4)}`)),
+    icones([["plan", "boussole", "Plan de vie"], ["famille", "famille", nomDuVolet("famille")], ["entreprise", "mallette", nomDuVolet("entreprise")], ["finances", "argent", "Gestion des finances"], ["meditation", "bible", "Méditation journalière de la Bible"]]),
     h("blockquote.verset-accueil", null, h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12")));
 }
 function vuePlan() {
@@ -1169,9 +1171,9 @@ function afficher() {
   // L'entrée animée ne joue qu'en changeant de page, jamais après une simple modification.
   $("#vue").classList.toggle("entree", adresseVue !== location.hash);
   adresseVue = location.hash;
-  document.body.dataset.vue = nom; // l'accueil a son propre fond, blanc
+  document.body.dataset.vue = nom; // l'accueil a son propre fond, sombre
   const barre = $('meta[name="theme-color"]');
-  if (barre) barre.content = nom === "accueil" ? "#ffffff" : "#f5f0fd";
+  if (barre) barre.content = nom === "accueil" ? "#8f2323" : "#f5f0fd";
   // La rubrique ouverte : elle seule est à l'écran, avec le retour vers les icônes.
   const rubrique = { accueil: "accueil", famille: "famille", rapport: "famille", "objectifs-famille": "famille", entreprise: "entreprise", finances: "finances", meditation: "meditation" }[nom] ?? "plan", dedans = rubrique === "plan" && nom !== "plan";
   $("#chemin").hidden = nom === "accueil";
