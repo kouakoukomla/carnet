@@ -249,15 +249,6 @@ textarea:focus, .champ input:focus, .champ select:focus, .urgence input:focus { 
 .a-remplir thead th { padding: .4rem .7rem; text-align: left; font-weight: 700; }
 .a-remplir td { padding: 0; border: 1px solid #a9a8b3; vertical-align: top; }
 .a-remplir textarea { height: 100%; border: 0; resize: none; }
-.mensuel thead th:first-child { width: 8rem; padding-left: 0; }
-.mensuel thead th:nth-child(2) { width: 13.5rem; }
-.mensuel tbody th { padding: .55rem .7rem .55rem 0; text-align: left; vertical-align: top; font-size: 1.2rem; border-block: 1px solid #a9a8b3; }
-.mensuel .auj th { color: var(--vie-fonce); }
-.tenu { padding: .55rem .7rem; }
-.tenu p { display: grid; grid-template-columns: 1fr auto; column-gap: .5rem; }
-.tenu p + p { margin-top: .35rem; }
-.tenu .trait { grid-column: 1 / -1; height: 3px; background-color: var(--filet); }
-.tenu .rien { color: var(--gris); }
 
 /* ---------- tâches ---------- */
 .urgences { display: grid; grid-template-columns: 1fr 1fr; margin-top: .75rem; border: 2px solid var(--encre); }
@@ -401,14 +392,6 @@ ol.comptes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(1
 .cote { gap: 1.25rem; }
 
 .a-remplir thead th { color: var(--gris); }
-.mensuel tr { border-top: 1px solid var(--filet); }
-.mensuel td, .mensuel tbody th { border: 0; }
-.mensuel tbody th { padding-left: .7rem; }
-.mensuel thead th:first-child { padding-left: .7rem; }
-.mensuel td { padding: .55rem .35rem; }
-.mensuel td .bloc { padding-inline: .35rem; }
-.mensuel .auj { background: var(--vie-pale); }
-.mensuel textarea { height: auto; border: 1px solid var(--filet); border-radius: var(--rayon); }
 
 .urgences { gap: 1.25rem; border: 0; }
 .urgence, .urgence:nth-child(n) { border: 1px solid var(--filet); border-top: 5px solid var(--genre, var(--filet)); border-radius: 1rem; }
@@ -445,11 +428,6 @@ div.bilan { display: grid; gap: 1.25rem; padding-top: .5rem; }
   html { scroll-padding-top: 1rem; }
   .semaine .entre { padding-bottom: 0; }
   .semaine .entre th { grid-column: 1 / -1; display: block; padding-top: .5rem; }
-  .mensuel tr { padding: .25rem 1.1rem .75rem; border: 1px solid var(--filet); border-radius: 1rem; }
-  .mensuel tbody th { padding-inline: 0; }
-  .mensuel td { padding: .4rem 0; }
-  .mensuel td .bloc, .mensuel .tenu { padding-inline: 0; }
-  .a-remplir.mensuel td::before { padding: 0 0 .25rem; }
   .mission ul { columns: 1; }
   .carte, .groupe-points { padding-inline: 1.1rem; }
   .enfant > .annuel-tete { padding-inline: 1.1rem; }
@@ -484,11 +462,9 @@ div.bilan { display: grid; gap: 1.25rem; padding-top: .5rem; }
   .a-remplir, .a-remplir tbody { display: block; }
   .a-remplir thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .a-remplir tr { display: block; margin-top: 1.25rem; }
-  .a-remplir td, .mensuel tbody th { display: block; }
+  .a-remplir td { display: block; }
   .a-remplir td + td { border-top: 0; }
   .a-remplir td::before { content: attr(data-nom); display: block; padding: .5rem .7rem 0; color: var(--gris); font-size: 1rem; }
-  .mensuel tbody th { border: 0; padding: .5rem 0; font-size: 1.35rem; }
-  .tenu { padding-top: .2rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; }
@@ -562,14 +538,13 @@ h3, h4 { letter-spacing: -.01em; }
 .verdict { text-align: center; }
 .scores { justify-content: center; }
 .tete-groupe, .groupe-points > h4, .semaine .entre th { color: var(--encre); }
-.semaine .auj, .mensuel .auj { background: var(--creux); }
+.semaine .auj { background: var(--creux); }
 .enfant > .annuel-tete { background: none; }
 .enfant > select { width: calc(100% - 2.8rem); margin: .75rem 1.4rem .5rem; padding: .6rem .9rem; border: 1px solid #c9cbdc; border-radius: var(--rayon); background: #fff; }
-.lisible, .mensuel { border-collapse: separate; border-spacing: 0; border-radius: var(--courbe-carte); background: var(--carte); overflow: clip; }
-.lisible thead th, .mensuel thead th { padding-top: .9rem; font-size: .9rem; }
-.mensuel :is(td, tbody th) { border-top: 1px solid var(--filet); }
+.lisible { border-collapse: separate; border-spacing: 0; border-radius: var(--courbe-carte); background: var(--carte); overflow: clip; }
+.lisible thead th { padding-top: .9rem; font-size: .9rem; }
 .barre .trait, .cadre .trait, .comptes .trait { background-color: var(--creux); }
-textarea, .vide textarea, .champ input, .champ select, .urgence form input[name], .mensuel textarea, .lisible .bloc textarea { border: 1px solid #c9cbdc; background: #fff; }
+textarea, .vide textarea, .champ input, .champ select, .urgence form input[name], .lisible .bloc textarea { border: 1px solid #c9cbdc; background: #fff; }
 
 /* listes en rangées */
 ol.comptes { display: block; padding: .5rem; }
@@ -671,10 +646,10 @@ ol.comptes { display: block; padding: .5rem; }
   .partie-tete .chiffres { order: 1; flex-basis: 100%; }
   .enfant > select { width: calc(100% - 2.2rem); margin-inline: 1.1rem; }
   .partie-tete:has(.annees button:nth-child(3)) h2 { flex-basis: 100%; }
-  .lisible, .mensuel { overflow: visible; background: none; }
-  .lisible tr, .mensuel tr { border: 0; border-radius: var(--courbe-carte); background: var(--carte); }
-  .mensuel tr:first-child, .lisible tr:first-child { margin-top: 0; }
-  .mensuel tbody th, .mensuel td, .lisible td { border-top: 0; }
+  .lisible { overflow: visible; background: none; }
+  .lisible tr { border: 0; border-radius: var(--courbe-carte); background: var(--carte); }
+  .lisible tr:first-child { margin-top: 0; }
+  .lisible td { border-top: 0; }
   .urgence:nth-child(n) { padding: 1.1rem; }
   .mission > .bloc, .famille .plans.questions { padding-inline: 1.1rem; }
   .questions > .carte { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }

@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=5439b7c314";
-import * as L from "./liaison.mjs?v=5439b7c314"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=ac2832da57";
+import * as L from "./liaison.mjs?v=ac2832da57"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -31,7 +31,6 @@ const TRACES = {
   coche: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M8 12.2l2.8 2.8L16 9.6",
   cible: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8M12 12h.01",
   comptes: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
-  courbe: "M4 19h16M5 15l4.5-5 4 3L19 6",
   oeil: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12M12 9.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 0 0 0-5.6",
   bilan: "M6 3h9l4 4v14H6zM9.5 12h6M9.5 16h6",
   etoile: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z",
@@ -199,7 +198,7 @@ function accueil() {
       rond("oeil", "Vision", "#vision"), rond("bilan", "Bilans", "#bilans"), rond("etoile", "Priorités", "#priorites")));
 }
 // Sur petit écran, « Plus » mène aux parties qui n'ont pas leur place dans la barre du bas.
-const SUITE = [["suivi", "courbe", "Suivi mensuel", "Objectif, progression et ajustement"], ["vision", "oeil", "Ma vision", "Vision personnelle, objectifs SMART, tâches, freins"], ["bilans", "bilan", "Bilans", "Réussites, défis, leçons et vision idéale"], ["priorites", "etoile", "Priorités et éloge", "Ce qui compte le plus pour moi"]];
+const SUITE = [["vision", "oeil", "Ma vision", "Vision personnelle, objectifs SMART, tâches, freins"], ["bilans", "bilan", "Bilans", "Réussites, défis, leçons et vision idéale"], ["priorites", "etoile", "Priorités et éloge", "Ce qui compte le plus pour moi"]];
 function vuePlus() {
   return partie("plus", "Plus", {}, h("ul.rangees", null, SUITE.map(([cle, nom, titre, aide]) =>
     h("li", null, h("a", { href: `#${cle}` }, h("span.rond", null, icone(nom)), h("span.texte", null, h("strong", null, titre), h("small", null, aide)), icone("droite"))))));
@@ -649,22 +648,6 @@ function chiffresDuMois(annee) {
     h("table.chiffres-mois", null, h("thead", null, h("tr", null, ["Mois", "Chemin fait", "Rythme prévu"].map((n) => h("th", { scope: "col" }, n)))), corps));
 }
 
-// ---------- Suivi mensuel ----------
-function vueSuivi() {
-  const annee = (annees.suivi ??= jour.slice(0, 4));
-  const premiere = Math.min(+jour.slice(0, 4), ...Object.keys(donnees.suivi ?? {}).map(Number));
-  const liste = Array.from({ length: +jour.slice(0, 4) + 1 - premiere + 1 }, (_, i) => String(premiere + i));
-  const colonnes = [["objectif", "Objectif"], ["progression", "Progression"], ["ajustement", "Action d’ajustement"]];
-  return partie("suivi", "Suivi mensuel", { nav: choisirAnnee("suivi", liste, () => true), aide: "À remplir à la fin du mois, si vous le souhaitez." },
-    h("table.a-remplir.mensuel", { role: "table", "aria-label": `Suivi mensuel ${annee}` },
-      h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, ["Mois", ...colonnes.map(([, n]) => n)].map((n) => h("th", { scope: "col", role: "columnheader" }, n)))),
-      h("tbody", { role: "rowgroup" }, C.MOIS.map((nom, m) => {
-        const mois = `${annee}-${String(m + 1).padStart(2, "0")}`;
-        return h("tr", { role: "row", class: mois === jour.slice(0, 7) && "auj" }, h("th", { scope: "row", role: "rowheader" }, C.majuscule(nom)),
-          colonnes.map(([cle, n]) => h("td", { role: "cell", "data-nom": n }, bloc(["suivi", annee, mois.slice(5), cle], { titre: null, nom: `${n}, ${nom} ${annee}`, indice: "Écrire ici", liste: false, classe: "discret" }))));
-      }))));
-}
-
 // ---------- Ma vision ----------
 const PLANS = [["professionnel", "professionnel"], ["spirituel", "spirituel"], ["marital", "marital"], ["familial", "familial"], ["social", "social"], ["ministere", "du ministère"], ["caractere", "de caractère"], ["emotionnel", "émotionnel"], ["accomplissement", "d’accomplissement personnel"]];
 const URGENCES = [["ui", "Urgent et important"], ["i", "Important mais non urgent"], ["u", "Urgent mais pas important"], ["n", "Ni urgent ni important"]];
@@ -911,7 +894,7 @@ function vueFamille() {
 }
 
 // ---------- affichage ----------
-const VUES = { plus: vuePlus, famille: vueFamille, rapport: vueFamille, "objectifs-famille": vueFamille, declarations: vueDeclarations, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, suivi: vueSuivi, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
+const VUES = { plus: vuePlus, famille: vueFamille, rapport: vueFamille, "objectifs-famille": vueFamille, declarations: vueDeclarations, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
 function afficher() {
   viderSaisies();
   const [demande, detail] = location.hash.slice(1).split("/");
