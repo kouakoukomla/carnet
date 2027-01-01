@@ -498,8 +498,7 @@ h3, h4 { letter-spacing: -.01em; }
 .avatar { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--vie); color: #fff; font-weight: 500; }
 .avatar:empty { visibility: hidden; }
 .tete { display: flex; align-items: center; gap: .9rem; }
-.tete h1 { flex: 1; line-height: 0; }
-.tete img { width: 100%; max-width: 11rem; height: auto; }
+.tete h1 { flex: 1; }
 .sauvegarde { font-size: .85rem; }
 .sauvegarde::before { width: .6rem; height: .6rem; border-radius: 50%; }
 .volets { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .25rem; border-radius: 999px; background: var(--carte); }
@@ -624,7 +623,6 @@ ol.comptes { display: block; padding: .5rem; }
 @media (max-width: 63.99rem) {
   .panneau { display: contents; }
   .tete { padding: max(1rem, env(safe-area-inset-top)) var(--marge) .75rem; }
-  .tete img { max-width: 9.5rem; }
   .sauvegarde { max-width: 12rem; }
   .sauvegarde:is([data-etat="ok"], [data-etat="local"]) { flex: none; width: .6rem; font-size: 0; line-height: 0; }
   .sauvegarde:is([data-etat="ok"], [data-etat="local"])::before { display: block; width: 10px; height: 10px; margin: 0; }
@@ -751,7 +749,8 @@ body { font-family: var(--sans); font-stretch: 106%; letter-spacing: -.012em; }
 main, .tete, .pied { color: #fff; }
 
 /* tête */
-.tete img { filter: brightness(0) invert(1); }
+/* le nom : lettres épaisses et serrées, toujours en majuscules */
+.marque { font: 800 1.65rem/1 var(--sans); font-stretch: 100%; letter-spacing: -.065em; word-spacing: .04em; white-space: nowrap; }
 .avatar { background: #fff; color: #000; font-weight: 500; }
 .sauvegarde, .sauvegarde:is([data-etat="public"], [data-etat="coupe"]) { color: #ced6f2; }
 .sauvegarde::before { border-color: var(--bien); background: var(--bien); }
@@ -848,7 +847,7 @@ h3, h4 { font-weight: 500; }
 .garde-verset::before, .garde-verset::after { content: ""; position: absolute; border-radius: 50%; }
 .garde-verset::before { top: 50%; right: 2rem; width: 6rem; height: 6rem; translate: 0 -50%; background: conic-gradient(from 200deg, transparent, #fff 60%, #777); -webkit-mask: radial-gradient(closest-side, transparent 96%, #000 97%); mask: radial-gradient(closest-side, transparent 96%, #000 97%); }
 .garde-verset::after { top: calc(50% + 1.3rem); right: 1.1rem; width: 2.1rem; height: 2.1rem; background: radial-gradient(circle at 35% 25%, #8a8a8a, #000 55%); }
-.avatar img { display: block; width: 100%; height: 100%; max-width: none; border-radius: 50%; filter: none; }
+.avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; }
 .garde :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .garde + .declare { padding-top: 3.5rem; }
 .declare > .titre-plan { column-span: all; }
@@ -936,8 +935,7 @@ body[data-verrou] { display: flex; flex-direction: column; min-height: 100dvh; p
 [data-verrou="cle"]::before { background: linear-gradient(rgb(0 0 0 / .74), rgb(0 0 0 / .74)), url(images/verrou.webp) right center / cover no-repeat; }
 [data-verrou] .panneau { position: static; display: block; width: auto; height: auto; padding: 0; border: 0; background: none; }
 [data-verrou] .tete { display: block; padding: max(3.5rem, 9dvh) 1.5rem 0; background: none; }
-[data-verrou] .tete h1 { width: auto; max-width: none; margin: 0; }
-[data-verrou] .tete img { display: block; width: min(100%, 21rem); max-width: none; height: auto; margin-inline: auto; filter: brightness(0) invert(1); }
+[data-verrou] .tete h1 { width: auto; max-width: none; margin: 0; font-size: clamp(2.6rem, 15vw, 4.2rem); text-align: center; }
 [data-verrou] main { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 27rem; margin: 0 auto; padding: 2rem 1.5rem 0; color: #fff; }
 [data-verrou] .pied { margin: 0; padding: 1rem 1.5rem max(1rem, env(safe-area-inset-bottom)); background: none; color: #fff; font-size: .9rem; }
 .verrou { width: 100%; max-width: none; margin: auto 0 0; padding: 0; }
@@ -990,7 +988,7 @@ h3, .enfant > .annuel-tete h3, .garde-demi strong, .garde-tuile strong { line-he
 
 /* ouverture animée (voir « ouverture » dans page.mjs) */
 .ouverture { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; overflow: hidden; background: #01010d url(images/vague.png) bottom / 100% 46% no-repeat; color: #fff; cursor: pointer; }
-.ouverture p { margin: 0; font: 600 clamp(3rem, 14vw, 8rem)/1 var(--sans); letter-spacing: -.035em; white-space: nowrap; visibility: hidden; user-select: none; -webkit-user-select: none; }
+.ouverture p { margin: 0; font: 800 clamp(2.6rem, 14.5vw, 9rem)/1 var(--sans); font-stretch: 100%; letter-spacing: -.065em; word-spacing: .04em; white-space: nowrap; visibility: hidden; user-select: none; -webkit-user-select: none; }
 .ouverture span, .ouverture i { display: inline-block; will-change: transform; }
 /* les cartes de l'accueil montent l'une après l'autre */
 .entree .garde { animation: none; }

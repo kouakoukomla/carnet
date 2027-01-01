@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=9113810847";
-import * as L from "./liaison.mjs?v=9113810847"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=e5ea9bb40f";
+import * as L from "./liaison.mjs?v=e5ea9bb40f"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -1020,11 +1020,11 @@ setInterval(changerDeJour, 30_000);
 for (const a of $("#menu").children) a.prepend(icone(a.dataset.icone));
 $("#aller").addEventListener("click", () => $("#vue").focus());
 
-// L'ouverture : une barre frappe les lettres qui tombent, elles forment « Plan de vie »,
-// puis la barre se redresse et devient le « l ». Toucher l'écran ou une touche la passe.
+// L'ouverture : une barre frappe les lettres qui tombent, elles forment « PLAN DE VIE »,
+// puis la barre se redresse et devient le « I ». Toucher l'écran ou une touche la passe.
 async function ouverture() {
   if (!["", "#declarations"].includes(location.hash) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const lettres = [..."Plan de vie"].map((c) => h("span", null, c === " " ? "\u00a0" : c));
+  const lettres = [..."PLAN DE VIE"].map((c) => h("span", null, c === " " ? "\u00a0" : c));
   const ligne = h("i"), mot = h("p", null, lettres, ligne), rideau = h("div.ouverture", { "aria-hidden": "true" }, mot);
   let fini = false;
   const finir = () => {
@@ -1042,21 +1042,21 @@ async function ouverture() {
   addEventListener("keydown", finir);
   document.body.append(rideau);
   const style = getComputedStyle(mot), police = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  await Promise.race([document.fonts.load(police, "Plan de vie").catch(() => {}), new Promise((ok) => setTimeout(ok, 1200))]);
+  await Promise.race([document.fonts.load(police, "PLAN DE VIE").catch(() => {}), new Promise((ok) => setTimeout(ok, 1200))]);
   if (fini) return;
   const mesure = document.createElement("canvas").getContext("2d");
   mesure.font = police;
-  const l = mesure.measureText("l"), haut = l.actualBoundingBoxAscent, epais = l.actualBoundingBoxRight + l.actualBoundingBoxLeft;
-  const sol = ligne.getBoundingClientRect().bottom, barre = lettres[1], boite = barre.getBoundingClientRect(), bx = boite.left + boite.width / 2;
+  const l = mesure.measureText("I"), haut = l.actualBoundingBoxAscent, epais = l.actualBoundingBoxRight + l.actualBoundingBoxLeft;
+  const sol = ligne.getBoundingClientRect().bottom, barre = lettres[9], boite = barre.getBoundingClientRect(), bx = boite.left + boite.width / 2;
   const CHUTE = 520, VOL = 640, ECART = 240, DEBUT = 480, PETIT = .36;
-  const ordre = [10, 9, 8, 6, 5, 3, 2, 0], coup = (k) => DEBUT + CHUTE + k * ECART, dernier = coup(ordre.length - 1);
+  const ordre = [10, 8, 6, 5, 3, 2, 1, 0], coup = (k) => DEBUT + CHUTE + k * ECART, dernier = coup(ordre.length - 1);
   ordre.forEach((n, k) => {
-    const e = lettres[n], b = e.getBoundingClientRect(), cx = b.left + b.width / 2, cy = sol - haut * .36, sens = n ? 1 : -1;
-    const dx = bx - cx, dy = haut * .36 - epais - haut * .36 * PETIT, pas = [], tout = CHUTE + VOL + 200;
+    const e = lettres[n], b = e.getBoundingClientRect(), cx = b.left + b.width / 2, cy = sol - haut * .5, sens = n > 9 ? 1 : -1;
+    const dx = bx - cx, dy = haut * .5 - epais - haut * .5 * PETIT, pas = [], tout = CHUTE + VOL + 200;
     e.style.transformOrigin = `50% ${cy - b.top}px`;
     const poser = (t, x, y, angle, taille) => pas.push({ offset: t / tout, transform: `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${taille})` });
     for (let i = 0; i <= 8; i++) { const u = i / 8; poser(u * CHUTE, dx, dy - (cy + haut) * (1 - u * u), 0, PETIT); }
-    const arc = haut * (n ? 1.5 : 1.9);
+    const arc = haut * 1.7;
     for (let i = 1; i <= 20; i++) { const u = i / 20; poser(CHUTE + u * VOL, dx * (1 - u), dy * (1 - u) - 4 * arc * u * (1 - u), sens * 360 * (1 - (1 - u) ** 1.6), PETIT + (1 - PETIT) * u ** .8); }
     poser(tout - 110, 0, -haut * .07, 0, 1);
     poser(tout, 0, 0, 0, 1);
@@ -1065,9 +1065,9 @@ async function ouverture() {
   const total = dernier + VOL + 200, bas = haut / 2 - epais / 2, gestes = [];
   barre.style.transformOrigin = `50% ${sol - haut / 2 - boite.top}px`;
   const geste = (t, angle, x = 0, y = bas, easing = "ease-out") => gestes.push({ offset: t / total, transform: `translate(${x}px, ${y}px) rotate(${angle}deg)`, easing });
-  geste(0, -180, -(bx + haut));
+  geste(0, 360, innerWidth - bx + haut);
   geste(420, 90);
-  ordre.forEach((n, k) => { const s = n ? 1 : -1; geste(coup(k) - 70, 90); geste(coup(k), 90 + 16 * s); geste(coup(k) + 60, 90 - 14 * s); geste(coup(k) + 120, 90); });
+  ordre.forEach((n, k) => { const s = n > 9 ? 1 : -1; geste(coup(k) - 70, 90); geste(coup(k), 90 + 16 * s); geste(coup(k) + 60, 90 - 14 * s); geste(coup(k) + 120, 90); });
   geste(dernier + 200, 90, 0, bas, "ease-in-out");
   geste(dernier + 560, -7, 0, -haut * .06);
   geste(dernier + 700, 0, 0, 0);
