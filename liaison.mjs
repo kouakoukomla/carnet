@@ -1,7 +1,7 @@
 // Sur le téléphone : la page lit et écrit directement dans le dépôt GitHub privé.
 // La clé GitHub reste sur l'appareil, chiffrée par le mot de passe ; elle n'est en clair qu'en mémoire.
-import * as C from "./calculs.mjs?v=5aa829dc6a";
-import { resume } from "./resume.mjs?v=5aa829dc6a";
+import * as C from "./calculs.mjs?v=4f637528f4";
+import { resume } from "./resume.mjs?v=4f637528f4";
 
 const PROPRIETAIRE = location.hostname.split(".")[0], DEPOT = "plan-de-vie";
 const API = `https://api.github.com/repos/${PROPRIETAIRE}/${DEPOT}`;
@@ -92,10 +92,13 @@ export function coupure() {
 
 // ---------- écran verrouillé ----------
 export async function ouvrir(vue, h) {
+  const barre = document.querySelector('meta[name="theme-color"]'), couleur = barre?.content;
   document.body.dataset.verrou = "";
+  if (barre) barre.content = "#050204";
   await new Promise((entrer) => {
     const champ = (nom, attributs) => { const e = h("input", { required: true, ...attributs }); return [e, h("label.champ", null, h("span", null, nom), e)]; };
-    const ecran = (titre, contenu, bouton, valider, bas) => {
+    const ecran = (genre, titre, contenu, bouton, valider, bas) => {
+      document.body.dataset.verrou = genre;
       const erreur = h("p.verrou-erreur", { role: "alert" }), b = h("button.bouton.plein", { type: "submit" }, bouton);
       const f = h("form.verrou", { onsubmit: async (e) => {
         e.preventDefault();
@@ -123,7 +126,7 @@ export async function ouvrir(vue, h) {
       const [k, ck] = champ("La clé GitHub", { type: "password", name: "cle", autocomplete: "off", placeholder: "github_pat_…" });
       const [m, cm] = champ("Un mot de passe pour ouvrir la page (8 caractères au moins)", { type: "password", autocomplete: "new-password", minlength: 8 });
       const [m2, cm2] = champ("Le même mot de passe, encore une fois", { type: "password", autocomplete: "new-password", minlength: 8 });
-      ecran("Première ouverture", [
+      ecran("cle", "Première ouverture", [
         h("ol.etapes", null,
           h("li", null, h("a", { href: NOUVELLE_CLE, target: "_blank", rel: "noreferrer" }, "Créez votre clé sur GitHub"), "."),
           h("li", null, "Sous « Repository access », choisissez « Only select repositories », puis plan-de-vie."),
@@ -140,14 +143,15 @@ export async function ouvrir(vue, h) {
     };
     const habituelle = () => {
       const [m, cm] = champ("Mot de passe", { type: "password", autocomplete: "current-password" });
-      ecran("Page verrouillée", [compte(), cm], "Ouvrir", async () => {
+      ecran("mot", "Page verrouillée", [h("p.verrou-aide", null, "Tapez votre mot de passe pour ouvrir votre plan."), compte(), cm], "Ouvrir", async () => {
         try { cle = await rouvrir(m.value); } catch { throw new Error("Mot de passe incorrect."); }
-      }, h("button.lien", { type: "button", onclick: premiere }, "Mettre une nouvelle clé"));
+      }, h("button.bouton", { type: "button", onclick: premiere }, "Mettre une nouvelle clé"));
     };
     if (window.top !== window.self) return; // jamais dans la page d'un autre site
     if (localStorage.getItem(COFFRE)) habituelle(); else premiere();
   });
   delete document.body.dataset.verrou;
+  if (barre) barre.content = couleur;
   vue.replaceChildren(h("p.panne", null, "Lecture de vos données…"));
   // Cinq minutes hors de la page : elle se verrouille.
   let depart = 0;
