@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=9b3fd1a631";
-import * as L from "./liaison.mjs?v=9b3fd1a631"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=7125ec4ccd";
+import * as L from "./liaison.mjs?v=7125ec4ccd"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -1268,8 +1268,7 @@ async function ouverture() {
 }
 
 if (await mettreAJour({ depart: true })) await new Promise(() => {}); // l'ancienne page s'arrête ici, la nouvelle arrive
-await L.ouvrir($("#vue"), h);
-ouverture();
+if (!await L.ouvrir($("#vue"), h)) ouverture(); // pas d'animation quand on actualise
 try {
   await charger();
   direSauvegarde();

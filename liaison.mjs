@@ -1,7 +1,8 @@
 // Sur le téléphone : la page lit et écrit directement dans le dépôt GitHub privé.
 // La clé GitHub reste sur l'appareil, chiffrée par le mot de passe ; elle n'est en clair qu'en mémoire.
-import * as C from "./calculs.mjs?v=9b3fd1a631";
-import { resume } from "./resume.mjs?v=9b3fd1a631";
+// Après l'ouverture, la « veille » la garde cinq minutes, pour qu'actualiser ou rouvrir la page ne la verrouille pas.
+import * as C from "./calculs.mjs?v=7125ec4ccd";
+import { resume } from "./resume.mjs?v=7125ec4ccd";
 
 const PROPRIETAIRE = location.hostname.split(".")[0], DEPOT = "plan-de-vie";
 const API = `https://api.github.com/repos/${PROPRIETAIRE}/${DEPOT}`;
@@ -27,13 +28,74 @@ async function rouvrir(motDePasse) {
   return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: octets(c.iv) }, await serrure(motDePasse, octets(c.sel)), octets(c.boite)));
 }
 
+// ---------- veille : cinq minutes sans toucher la page avant de la verrouiller ----------
+// La clé y est chiffrée par une serrure que le navigateur garde et ne laisse jamais copier.
+const VU = "plan-de-vie-vu";
+const marquer = () => localStorage.setItem(VU, Date.now());
+function reposee() {
+  const t = Date.now() - Number(localStorage.getItem(VU) ?? NaN);
+  return !(t >= 0 && t < ABSENCE);
+}
+function veille(mode, action) {
+  return new Promise((ok, non) => {
+    const o = indexedDB.open("plan-de-vie-veille", 1);
+    o.onupgradeneeded = () => o.result.createObjectStore("veille");
+    o.onerror = () => non(o.error);
+    o.onsuccess = () => {
+      const base = o.result, t = base.transaction("veille", mode), r = action(t.objectStore("veille"));
+      t.oncomplete = () => { base.close(); ok(r.result); };
+      t.onerror = t.onabort = () => { base.close(); non(t.error); };
+    };
+  });
+}
+async function veiller() {
+  const s = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]), iv = crypto.getRandomValues(new Uint8Array(12));
+  const boite = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, s, new TextEncoder().encode(cle));
+  await veille("readwrite", (m) => m.put({ serrure: s, iv, boite }, "cle"));
+  marquer();
+}
+async function oublier() {
+  localStorage.removeItem(VU);
+  await veille("readwrite", (m) => m.delete("cle")).catch(() => {});
+}
+async function reprendre() {
+  if (reposee() || !localStorage.getItem(COFFRE)) { await oublier(); return false; }
+  try {
+    const { serrure: s, iv, boite } = await veille("readonly", (m) => m.get("cle"));
+    cle = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, s, boite));
+    marquer();
+    return true;
+  } catch { await oublier(); return false; }
+}
+function surveillerRepos() {
+  let ferme = false, dernier = 0;
+  const verifier = async () => {
+    if (ferme || !reposee()) return;
+    if (!document.hidden && document.querySelector("#fiche")?.open) return; // une fiche en cours d'écriture ne se perd pas
+    ferme = true;
+    cle = null;
+    await oublier();
+    location.reload();
+  };
+  const geste = () => {
+    if (ferme || Date.now() - dernier < 2000) return;
+    if (reposee() && !document.querySelector("#fiche")?.open) return verifier();
+    dernier = Date.now();
+    marquer();
+  };
+  for (const g of ["pointerdown", "pointermove", "keydown", "input", "scroll", "wheel", "touchmove"]) addEventListener(g, geste, { passive: true, capture: true });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) verifier(); });
+  addEventListener("pageshow", verifier);
+  setInterval(verifier, 5000);
+}
+
 // ---------- GitHub ----------
 async function appel(chemin, { corps, methode = corps ? "POST" : "GET", brut = false } = {}) {
   let r;
   try {
     r = await fetch(API + chemin, { method: methode, cache: "no-store", headers: { authorization: `Bearer ${cle}`, accept: brut ? "application/vnd.github.raw+json" : "application/vnd.github+json", ...(corps && { "content-type": "application/json" }) }, body: corps && JSON.stringify(corps) });
   } catch { throw echec("reseau"); }
-  if (r.status === 401) throw echec("cle");
+  if (r.status === 401) { oublier(); throw echec("cle"); } // la page actualisée redemandera le mot de passe, ou une nouvelle clé
   if (!r.ok) throw Object.assign(echec("github"), { statut: r.status });
   panne = null;
   return r.json();
@@ -85,7 +147,7 @@ export async function modifier(operations) {
   }
 }
 export function coupure() {
-  if (panne === "cle") return ["Clé GitHub refusée.", "Elle a expiré ou a été supprimée. Fermez la page, puis choisissez « Mettre une nouvelle clé »."];
+  if (panne === "cle") return ["Clé GitHub refusée.", "Elle a expiré ou a été supprimée. Actualisez la page, puis choisissez « Mettre une nouvelle clé »."];
   if (panne === "github") return ["GitHub ne répond pas bien.", "Nouvel essai dans un instant. Vos coches sont gardées."];
   return ["Pas de connexion.", "Vos coches partiront dès qu’elle revient."];
 }
@@ -102,10 +164,15 @@ export async function nouvelle() {
   return v && v !== EDITION && !(p.get("v") === v && Date.now() - p.get("n") < 60_000) ? v : null;
 }
 export const recharger = (v) => location.replace(`${location.pathname}?v=${v}&n=${Date.now()}${location.hash}`);
-export const sansArret = false; // se recharger redemande le mot de passe : jamais en pleine utilisation
+export const sansArret = false; // jamais en pleine lecture : seulement au retour sur la page
 
 // ---------- écran verrouillé ----------
 export async function ouvrir(vue, h) {
+  if (window.top === window.self && await reprendre()) {
+    vue.replaceChildren(h("p.panne", null, "Lecture de vos données…"));
+    surveillerRepos();
+    return true; // simple actualisation : même rubrique, sans mot de passe
+  }
   const barre = document.querySelector('meta[name="theme-color"]'), couleur = barre?.content;
   document.body.dataset.verrou = "";
   if (barre) barre.content = "#ffffff";
@@ -168,10 +235,7 @@ export async function ouvrir(vue, h) {
   history.replaceState(null, "", "#accueil"); // après le mot de passe : toujours l'écran d'accueil
   if (barre) barre.content = couleur;
   vue.replaceChildren(h("p.panne", null, "Lecture de vos données…"));
-  // Cinq minutes hors de la page : elle se verrouille.
-  let depart = 0;
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) depart = Date.now();
-    else if (depart && Date.now() - depart > ABSENCE) location.reload();
-  });
+  await veiller().catch(() => {}); // navigation privée : sans veille, le mot de passe sera redemandé
+  marquer();
+  surveillerRepos();
 }
