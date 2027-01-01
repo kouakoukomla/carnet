@@ -894,10 +894,12 @@ html { background: #f5f0fd; }
 body { background: none; font-stretch: normal; letter-spacing: -.005em; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--fond); }
 .marque { font-family: var(--nom); }
-h3, h4 { font-weight: 400; letter-spacing: -.01em; }
-h2, .partie-tete h2, .titre-plan, .accueil .titre-plan, .scores strong, .comptes .numero, .numero-titre, .projets .bloc li::before { font-weight: 300; letter-spacing: -.03em; }
+h3, h4 { font-weight: 700; letter-spacing: -.01em; }
+:is(h2, h3, h4) :is(small, .chiffres) { font-weight: 400; }
+h2, .partie-tete h2, .titre-plan, .accueil .titre-plan, .numero-titre { font-weight: 700; letter-spacing: -.03em; }
+.scores strong, .comptes .numero, .projets .bloc li::before { font-weight: 300; letter-spacing: -.03em; }
 /* le dernier mot des titres : plus épais, comme le reste du modèle */
-h2 em { display: inline; margin: 0; padding: 0; font: inherit; font-weight: 600; letter-spacing: -.035em; }
+h2 em { display: inline; margin: 0; padding: 0; font: inherit; letter-spacing: inherit; }
 
 /* cases */
 .cadre, .carte, .rangee, .urgence:nth-child(n), .enfant, ol.comptes, .rangees, .verdict, .rangs, .reprendre, .mission > .bloc, .projets > .bloc, .famille .plans.questions, .visions .bloc, .citations blockquote, .verset, .tour { box-shadow: var(--bord), var(--ombre); }
@@ -1048,7 +1050,7 @@ textarea, .visions textarea, .vide textarea, .lisible .bloc textarea { border-ra
 .mois-plie summary::-webkit-details-marker { display: none; }
 .mois-plie summary::after { content: ""; flex: none; width: .55rem; height: .55rem; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -.15rem; transition: rotate .2s; }
 .mois-plie[open] summary::after { rotate: 225deg; translate: 0 .15rem; }
-.mois-plie summary strong { flex: 1; font-weight: 500; }
+.mois-plie summary strong { flex: 1; font-weight: 700; }
 .mois-plie .chiffres { color: var(--gris); font-size: .95rem; }
 .jours-medites { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; padding: .25rem 1rem 1.1rem; }
 .jours-medites > span { color: var(--gris); font-size: .85rem; text-align: center; }
@@ -1083,8 +1085,8 @@ textarea, .visions textarea, .vide textarea, .lisible .bloc textarea { border-ra
 :is(.vision-entreprise, .notre-vision) .visions .rond { flex: none; background: #fff; color: var(--vive); box-shadow: none; }
 .notre-mission .mission li::before { background: #fff; }
 :is(.notre-vision, .notre-mission) > .partie-tete h2 { padding: .3rem 1.1rem; border-radius: 99px; background: var(--vive); color: #fff; font-size: 1.5rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
-:is(.personnelle, .ideal) > .partie-tete h2 { color: var(--vive); font-weight: 500; }
-:is(.personnelle, .ideal) .numero-titre { background: var(--vive); color: #fff; font-weight: 600; }
+:is(.personnelle, .ideal) > .partie-tete h2 { color: var(--vive); }
+:is(.personnelle, .ideal) .numero-titre { background: var(--vive); color: #fff; }
 
 /* écran d'accueil : affiche blanche, grand titre noir, carreaux alignés sur trois colonnes */
 html:has([data-vue="accueil"]) { background: #fff; }
@@ -1124,14 +1126,14 @@ body[data-verrou] { display: flex; flex-direction: column; min-height: 100dvh; p
 [data-verrou]::before { background: #fff; }
 [data-verrou] .panneau { position: static; display: block; width: auto; height: auto; margin: auto 0 0; padding: 0; overflow: visible; border: 0; background: none; box-shadow: none; }
 [data-verrou] .tete { display: block; padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem 0; background: none; color: #0c0c0e; }
-[data-verrou] .tete h1 { width: auto; max-width: none; margin: 0; padding-block: .08em; font-size: 2.1rem; font-weight: 500; letter-spacing: -.045em; word-spacing: 0; text-align: center; }
+[data-verrou] .tete h1 { width: auto; max-width: none; margin: 0; padding-block: .08em; font-size: 2.1rem; font-weight: 700; letter-spacing: -.045em; word-spacing: 0; text-align: center; }
 .marque em { font-style: normal; }
 [data-verrou] .tete h1 em, .verrou h2 em { display: inline; margin: 0; padding: 0 .06em 0 0; font: italic 400 1.1em/1 var(--italique); letter-spacing: -.02em; }
 [data-verrou] main { width: 100%; max-width: 22rem; margin: 0 auto; padding: .5rem 1.5rem 0; color: #0c0c0e; }
 [data-verrou="mot"] main::before { content: ""; display: block; width: min(13.5rem, 26.5dvh); aspect-ratio: 1 / 1.16; margin: .75rem auto 1rem; background: url(images/verrou.webp?v=2) center / contain no-repeat; }
 [data-verrou] .pied { margin: auto 0 0; padding: 1.5rem 1.5rem max(1.25rem, env(safe-area-inset-bottom)); background: none; color: #55555d; font: italic 400 1rem/1.4 var(--italique); letter-spacing: 0; }
 .verrou { width: 100%; max-width: none; margin: 0; padding: 0; }
-.verrou h2 { margin: 0; padding-bottom: .4em; color: #0c0c0e; font-size: 1.4rem; font-weight: 500; letter-spacing: -.03em; line-height: 1.2; text-align: center; }
+.verrou h2 { margin: 0; padding-bottom: .4em; color: #0c0c0e; font-size: 1.4rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; text-align: center; }
 .verrou-aide { margin: .75rem 0 .5rem; color: #55555d; font-size: .9rem; line-height: 1.5; text-align: center; text-wrap: balance; }
 .verrou .etapes { font-size: .9rem; }
 .verrou .etapes a { color: #0c0c0e; }
@@ -1169,6 +1171,9 @@ html[data-sortie] body, html[data-sortie] dialog:not(.verrou-retour) { visibilit
   .menu a { letter-spacing: -.035em; }
 }
 
+/* tous les titres en gras : colonnes des tableaux, rubriques à déplier, noms des icônes */
+#vue :is(thead th, .reprendre summary, .icones strong, .sous-tete, .raccourci, .garde-nom, .garde-nom *) { font-weight: 700; }
+
 /* de l'air entre les lignes et entre les phrases */
 body, textarea { line-height: 1.75; }
 h3, .enfant > .annuel-tete h3 { line-height: 1.45; }
@@ -1187,9 +1192,9 @@ h3, .enfant > .annuel-tete h3 { line-height: 1.45; }
 
 /* ouverture animée (voir « ouverture » dans page.mjs) */
 .ouverture { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; overflow: hidden; background: #fff; color: #0c0c0e; cursor: pointer; }
-.ouverture p { margin: 0; font: 500 clamp(2.1rem, 11vw, 7rem)/1.16 var(--nom); font-stretch: 106%; letter-spacing: -.045em; white-space: nowrap; visibility: hidden; user-select: none; -webkit-user-select: none; }
+.ouverture p { margin: 0; font: 700 clamp(2.1rem, 11vw, 7rem)/1.16 var(--nom); font-stretch: 106%; letter-spacing: -.045em; white-space: nowrap; visibility: hidden; user-select: none; -webkit-user-select: none; }
 .ouverture span, .ouverture i { display: inline-block; will-change: transform; }
-/* mêmes écritures que le verrou : lettres fines, « DE » en italique, en noir sur blanc */
+/* mêmes écritures que le verrou : lettres grasses, « DE » en italique, en noir sur blanc */
 .ouverture span { margin-right: -.045em; padding-right: .045em; }
 .ouverture .penche { margin: 0 -.1em; padding: 0 .1em; font: italic 400 1.1em/1.16 var(--italique); letter-spacing: -.02em; }
 /* les cartes de l'accueil montent l'une après l'autre */

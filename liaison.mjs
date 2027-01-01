@@ -2,8 +2,8 @@
 // La clé GitHub reste sur l'appareil, chiffrée par le mot de passe ; elle n'est en clair qu'en mémoire.
 // Après l'ouverture, la « veille » la garde pour qu'actualiser ne verrouille pas.
 // Sortir de l'application verrouille tout de suite ; la laisser ouverte sans y toucher, après cinq minutes.
-import * as C from "./calculs.mjs?v=2d69b46ba7";
-import { resume } from "./resume.mjs?v=2d69b46ba7";
+import * as C from "./calculs.mjs?v=5c7e71fc41";
+import { resume } from "./resume.mjs?v=5c7e71fc41";
 
 const PROPRIETAIRE = location.hostname.split(".")[0], DEPOT = "plan-de-vie";
 const API = `https://api.github.com/repos/${PROPRIETAIRE}/${DEPOT}`;
