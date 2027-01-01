@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=4f4dbd4bc3";
-import * as L from "./liaison.mjs?v=4f4dbd4bc3"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=581b3bf8e6";
+import * as L from "./liaison.mjs?v=581b3bf8e6"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -442,7 +442,7 @@ function verdict(annee) {
     boite.replaceChildren(
       h("ul.scores", null, montres.map(([s, n]) => h("li", null, h("strong", null, String(n)), etiquette(s, s === "atteint" && n > 1 ? "Atteints" : s === "rate" && n > 1 ? "Non atteints" : C.STATUTS[s])))),
       h("p", null, phrase),
-      annee === present && b.finis > 0 && b.atteints < b.total ? h("p.aide", null, "Sur chaque barre, le petit trait blanc montre où vous devriez être.") : "");
+      annee === present && b.finis > 0 && b.atteints < b.total ? h("p.aide", null, "Sur chaque barre, le petit trait noir montre où vous devriez être.") : "");
   });
   return boite;
 }
