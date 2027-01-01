@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=c120ddc3ba";
-import * as L from "./liaison.mjs?v=c120ddc3ba"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=c4c9cbfb77";
+import * as L from "./liaison.mjs?v=c4c9cbfb77"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -166,8 +166,8 @@ const declarations = (cle) => h("ul.declarations", null, declarationsDe(cle).map
 // Les mots d'un grand titre arrivent l'un après l'autre (voir « entree » dans style.css).
 function accentuer(titre) {
   if (typeof titre !== "string") return titre;
-  return titre.split(" ").flatMap((mot, i) => {
-    const e = h("span.mot", null, mot);
+  return titre.trim().split(" ").flatMap((mot, i, tous) => {
+    const e = h("span.mot", null, i && i === tous.length - 1 ? h("em", null, mot) : mot);
     e.style.setProperty("--rang", i);
     return i ? [" ", e] : [e];
   });
