@@ -928,11 +928,11 @@ body:not([data-verrou]) .pied::before { content: ""; position: absolute; inset: 
 .pied p { width: max-content; max-width: 100%; margin-inline: auto; }
 @media (max-width: 63.99rem) { body:not([data-verrou]) .pied::before { bottom: 3.5rem; } }
 
-/* page verrouillée (téléphone) : noire, écrits blancs, dessin dans telephone/verrou.svg */
+/* page verrouillée (téléphone) : noire, écrits blancs, portrait dans telephone/verrou.webp */
 html:has([data-verrou]) { background: #000; color-scheme: dark; }
 body[data-verrou] { display: flex; flex-direction: column; min-height: 100dvh; padding: 0; background: none; color: #fff; }
-[data-verrou]::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(images/verrou.webp) right center / cover no-repeat; }
-[data-verrou="cle"]::before { background: linear-gradient(rgb(0 0 0 / .74), rgb(0 0 0 / .74)), url(images/verrou.webp) right center / cover no-repeat; }
+[data-verrou]::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(images/verrou.webp) center top / cover no-repeat; }
+[data-verrou="cle"]::before { background: linear-gradient(rgb(0 0 0 / .74), rgb(0 0 0 / .74)), url(images/verrou.webp) center top / cover no-repeat; }
 [data-verrou] .panneau { position: static; display: block; width: auto; height: auto; padding: 0; border: 0; background: none; }
 [data-verrou] .tete { display: block; padding: max(3.5rem, 9dvh) 1.5rem 0; background: none; }
 [data-verrou] .tete h1 { width: auto; max-width: none; margin: 0; font-size: clamp(2.6rem, 15vw, 4.2rem); text-align: center; }
@@ -953,7 +953,22 @@ body[data-verrou] { display: flex; flex-direction: column; min-height: 100dvh; p
 .verrou .bouton.plein:hover { background: #505050; color: #fff; }
 .verrou :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .verrou-erreur { margin: .75rem 0 0; padding: .6rem .9rem; border-radius: .8rem; background: rgb(0 0 0 / .72); color: #fff; font-weight: 500; line-height: 1.45; text-align: center; }
-@media (min-width: 48rem) { [data-verrou]::before { left: auto; width: calc(100vh * .462); background-size: cover; -webkit-mask: linear-gradient(90deg, transparent, #000 45%); mask: linear-gradient(90deg, transparent, #000 45%); } }
+@media (min-width: 48rem) { [data-verrou]::before { left: auto; width: calc(100vh * .462); background-size: cover; -webkit-mask: linear-gradient(90deg, transparent, #000 18%); mask: linear-gradient(90deg, transparent, #000 18%); } }
+
+/* écran court : tout se resserre pour que le visage reste dégagé */
+@media (max-width: 47.99rem) and (max-height: 50rem), (max-width: 47.99rem) and (min-aspect-ratio: 475/1000) {
+  [data-verrou="mot"]::before { background-position: center -3.1rem; }
+  [data-verrou="mot"] .tete { padding-top: max(1.25rem, env(safe-area-inset-top)); }
+  [data-verrou="mot"] .tete h1 { font-size: clamp(2.4rem, 13vw, 3.6rem); }
+  [data-verrou="mot"] main { padding-top: 0; }
+  [data-verrou="mot"] h2 { margin-bottom: .5rem; font-size: 1.6rem; text-shadow: 0 0 .8rem #000; }
+  [data-verrou="mot"] .verrou-aide { display: none; }
+  [data-verrou="mot"] .champ { padding-block: 0; margin-block: 0; }
+  [data-verrou="mot"] .champ input { min-height: 3rem; }
+  [data-verrou="mot"] .actions { gap: .6rem; margin-top: .9rem; padding-top: 0; }
+  [data-verrou="mot"] .bouton, [data-verrou="mot"] .bouton.plein { min-height: 3rem; }
+  [data-verrou="mot"] .pied { padding-block: .6rem max(.6rem, env(safe-area-inset-bottom)); }
+}
 
 /* entrée : les mots se posent l'un après l'autre, les cartes montent */
 @keyframes poser { from { opacity: 0; transform: translateY(1.1em); } }
