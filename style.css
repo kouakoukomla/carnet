@@ -538,10 +538,8 @@ h3, h4 { letter-spacing: -.01em; }
 /* accueil */
 .accueil { padding-top: 1.75rem; text-align: center; }
 .accueil > p { color: var(--gris); }
-.accueil .accueil-jour { font-weight: 600; }
 .accueil .accueil-chiffre { color: var(--encre); font-size: 2rem; font-weight: 700; line-height: 1.1; letter-spacing: -.03em; }
 .accueil-chiffre strong { font-size: clamp(4rem, 3rem + 5vw, 5.5rem); }
-.accueil .accueil-semaine { display: inline-block; margin-top: .75rem; padding: .4rem 1rem; border-radius: 999px; background: var(--carte); color: var(--encre); font-size: .9rem; font-weight: 600; }
 .raccourcis { display: flex; justify-content: center; gap: clamp(.5rem, 4vw, 2rem); padding-top: 1.5rem; }
 .raccourci { display: grid; justify-items: center; gap: .5rem; width: 4.75rem; padding: 0; background: none; border: 0; color: var(--encre); font-size: .85rem; font-weight: 600; text-decoration: none; }
 .rond { display: grid; place-items: center; flex: none; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--creux); color: var(--vie-fonce); transition: background .15s; }
@@ -575,15 +573,14 @@ textarea, .vide textarea, .champ input, .champ select, .urgence form input[name]
 
 /* listes en rangées */
 ol.comptes { display: block; padding: .5rem; }
-.comptes a { grid-template-columns: auto minmax(0, 1fr) minmax(5rem, 30%) auto; gap: 0 1rem; height: auto; padding: .8rem .75rem; border: 0; border-radius: 1rem; }
+.comptes a { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 1rem; height: auto; padding: .8rem .75rem; border: 0; border-radius: 1rem; }
 .comptes a:hover, .rangees a:hover { background: var(--creux); }
 .comptes .numero { grid-row: 1 / 3; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--vie); color: #fff; font-size: 1.2rem; }
 .comptes .nom { grid-area: 1 / 2; align-self: end; font-size: 1.1rem; font-weight: 600; }
 .comptes a:hover .nom { text-decoration: none; }
 .comptes .chiffres { grid-area: 2 / 2; font-size: .9rem; }
-.comptes .trait { grid-area: 1 / 3 / 3; margin: 0; height: 6px; }
 .comptes .icone, .rangees a > .icone { color: var(--gris); }
-.comptes .icone { grid-area: 1 / 4 / 3; }
+.comptes .icone { grid-area: 1 / 3 / 3; }
 .rangees { padding: .5rem; }
 .rangees a { display: flex; align-items: center; gap: 1rem; padding: .8rem .75rem; border-radius: 1rem; text-decoration: none; }
 .rangees .texte { flex: 1; }
@@ -674,7 +671,6 @@ ol.comptes { display: block; padding: .5rem; }
   .partie-tete .chiffres { order: 1; flex-basis: 100%; }
   .enfant > select { width: calc(100% - 2.2rem); margin-inline: 1.1rem; }
   .partie-tete:has(.annees button:nth-child(3)) h2 { flex-basis: 100%; }
-  .comptes a { grid-template-columns: auto minmax(0, 1fr) 4rem auto; }
   .lisible, .mensuel { overflow: visible; background: none; }
   .lisible tr, .mensuel tr { border: 0; border-radius: var(--courbe-carte); background: var(--carte); }
   .mensuel tr:first-child, .lisible tr:first-child { margin-top: 0; }
@@ -707,3 +703,19 @@ ol.comptes { display: block; padding: .5rem; }
   .message p { left: calc(50% + 8.75rem); }
 }
 [data-verrou] :is(.avatar, .menu) { display: none; }
+
+/* mes déclarations : des cartes à lire, une par compte */
+.accueil .verset { margin: 1rem auto 0; max-width: 46rem; text-align: left; }
+.declare { display: block; columns: 2 26rem; column-gap: 1.25rem; padding-top: 2rem; }
+.declaration { padding: 1.25rem 1.4rem .5rem; }
+.declare > .cadre.declaration:nth-child(n) { break-inside: avoid; margin: 0 0 1.25rem; }
+.declaration h3 { display: flex; align-items: center; gap: .9rem; font-size: 1.25rem; }
+.declaration h3 a { color: inherit; text-decoration: none; }
+.declaration h3 a:hover { text-decoration: underline; }
+.declaration .numero-titre { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0; }
+.declarations { margin: 0; padding: .5rem 0 0; list-style: none; }
+.declarations li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: center; padding: .7rem 0; }
+.declarations li + li { border-top: 1px solid var(--filet); }
+.deux .declaration { margin-top: .75rem; padding-top: .25rem; }
+.deux .declarations { padding-top: 0; }
+.declarations .modifier { align-self: center; margin-block: -.35rem; }

@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=d3ad1561bb";
-import * as L from "./liaison.mjs?v=d3ad1561bb"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=5439b7c314";
+import * as L from "./liaison.mjs?v=5439b7c314"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -59,7 +59,6 @@ function icone(nom) {
 let donnees = null, version = 0, relie = true;
 let sauvegarde = { etat: "envoi", quand: null };
 let jour = C.aujourdhui();
-let vus = { semaine: jour, mois: jour, an: jour }; // périodes affichées dans « À cocher »
 let annees = {}; // années affichées dans les autres parties
 
 const lire = (chemin) => chemin.reduce((ici, cle) => ici?.[cle], donnees);
@@ -155,61 +154,13 @@ function annoncer(texte, action, faire) {
   boite.minuteur = setTimeout(fermer, action ? 12_000 : 6000);
 }
 
-// ---------- cocher ----------
-function noter(o, j, n) {
-  const operations = [{ chemin: ["coches", o.id, C.periode(o.rythme, j)], valeur: n > 0 ? n : null }];
-  if (o.rythme === "unique") {
-    const atteint = n >= (o.cible || 1);
-    if (atteint !== Boolean(o.atteint)) operations.push({ chemin: ["objectifs", o.id, "atteint"], valeur: atteint ? jour : null });
-  }
-  modifier(operations);
-}
-const cocher = (o, j, oui) => noter(o, j, oui ? o.cible || 1 : o.cible ? o.cible - 1 : 0);
-
-function caseDe(id, j, nom) {
-  const e = h("input.case", { type: "checkbox", "aria-label": nom, "data-cle": `case/${id}/${j}`, onchange: () => cocher(objet(id), j, e.checked) });
-  vivant(() => { e.checked = C.estFait(donnees, objet(id), j); });
-  return e;
-}
-function compteur(id, j) {
-  const { cible, unite = "", texte } = objet(id);
-  const saisie = h("input", { type: "number", min: 0, step: "any", inputmode: "decimal", "aria-label": `Quantité : ${texte}`, "data-cle": `nombre/${id}`, onchange: () => noter(objet(id), j, Math.max(0, Number(saisie.value) || 0)) });
-  const pas = (n) => () => noter(objet(id), j, Math.max(0, C.nombre(donnees, objet(id), j) + n));
-  vivant(() => { saisie.value = C.nombre(donnees, objet(id), j); });
-  return h("div.compteur", null,
-    h("button", { type: "button", "aria-label": `Retirer 1 : ${texte}`, onclick: pas(-1) }, icone("moins")),
-    saisie,
-    h("button", { type: "button", "aria-label": `Ajouter 1 : ${texte}`, onclick: pas(1) }, icone("plus")),
-    h("span", null, `sur ${nb(cible)} ${unite}`.trim()));
-}
-const NOMS_SERIE = { jour: "jours", semaine: "semaines", mois: "mois", an: "ans" };
-function details(o, j, avecCompte) {
-  const d = [];
-  if (avecCompte) d.push(titreDuCompte(o.compte));
-  if (o.atteint) d.push(`atteint le ${C.direJour(o.atteint, { semaine: false })}`);
-  else if (o.echeance && o.rythme === "unique") d.push(C.datePassee(o, jour) ? `date prévue passée : ${C.direMois(o.echeance)}` : `prévu pour ${C.direMois(o.echeance)}`);
-  const n = C.serie(donnees, o, jour);
-  if (n > 1 && C.periode(o.rythme, j) === C.periode(o.rythme, jour)) d.push(`${n} ${NOMS_SERIE[o.rythme]} de suite`);
-  return C.majuscule(d.join(", "));
-}
+// ---------- déclarations ----------
+// Une déclaration se lit : ni case, ni date, ni suivi.
+const declarationsDe = (cle) => C.objectifs(donnees, (o) => o.compte === cle && !o.fini);
+const combien = (cle) => pluriel(declarationsDe(cle).length, "déclaration");
 const boutonModifier = (id) =>
   h("button.modifier", { type: "button", "aria-label": `Modifier : ${objet(id).texte}`, title: "Modifier", "data-cle": `modifier/${id}`, onclick: () => ouvrirFiche(id) }, icone("crayon"));
-
-function ligne(id, j, { avecCompte = false } = {}) {
-  const o = objet(id);
-  const petit = h("small");
-  const li = h("li.ligne", null,
-    h("label", null, caseDe(id, j, o.texte), h("span.texte", null, o.texte, petit)),
-    boutonModifier(id),
-    o.cible && compteur(id, j));
-  vivant(() => {
-    const x = objet(id);
-    petit.textContent = fr(details(x, j, avecCompte));
-    li.classList.toggle("fait", C.estFait(donnees, x, j));
-    li.classList.toggle("passe", C.datePassee(x, jour));
-  });
-  return li;
-}
+const declarations = (cle) => h("ul.declarations", null, declarationsDe(cle).map((o) => h("li", null, h("span.texte", null, o.texte), boutonModifier(o.id))));
 
 // Titre de partie : le gros trait se remplit à mesure que les cases sont cochées.
 function partie(nom, titre, { compter, dire, nav, aide }, ...contenu) {
@@ -226,179 +177,69 @@ function partie(nom, titre, { compter, dire, nav, aide }, ...contenu) {
     h("div.partie-tete", null, h("h2", null, titre), compter && chiffres, nav),
     aide && h("p.aide", null, aide), ...contenu);
 }
-// Titre d'un groupe d'objectifs, avec le nombre de cases cochées.
-function teteDeGroupe(niveau, titre, compter) {
-  const compte = h("span.chiffres");
-  vivant(() => { const [faits, total] = compter(); compte.textContent = fr(`${faits} sur ${total}`); });
-  return h(`${niveau}.tete-groupe`, null, titre, compte);
-}
-const faitsParmi = (l, j) => () => [l.filter((o) => C.estFait(donnees, objet(o.id), j)).length, l.length];
-const NOMS_PERIODE = { semaine: ["semaine", "Revenir à cette semaine"], mois: ["mois", "Revenir à ce mois-ci"], an: ["année", "Revenir à cette année"] };
-function navPeriode(rythme) {
-  const [nom, retour] = NOMS_PERIODE[rythme];
-  const actuelle = C.periode(rythme, vus[rythme]) === C.periode(rythme, jour);
-  const aller = (j) => () => { vus[rythme] = j; afficher(); };
-  const genre = rythme === "mois" ? ["précédent", "suivant"] : ["précédente", "suivante"];
-  return h("div.periodes", null,
-    !actuelle && h("button.lien", { type: "button", onclick: aller(jour), "data-cle": `retour/${rythme}` }, retour),
-    h("button.fleche", { type: "button", "aria-label": `${C.majuscule(nom)} ${genre[0]}`, title: `${C.majuscule(nom)} ${genre[0]}`, "data-cle": `avant/${rythme}`, onclick: aller(C.deplacer(rythme, vus[rythme], -1)) }, icone("gauche")),
-    h("button.fleche", { type: "button", "aria-label": `${C.majuscule(nom)} ${genre[1]}`, title: `${C.majuscule(nom)} ${genre[1]}`, "data-cle": `apres/${rythme}`, disabled: actuelle, onclick: aller(C.deplacer(rythme, vus[rythme], 1)) }, icone("droite")));
-}
-const boutonAjouter = (modele) =>
-  h("button.ajouter", { type: "button", "data-cle": `ajouter/${modele.rythme}/${modele.compte ?? ""}`, onclick: () => ouvrirFiche(null, modele) }, icone("plus"), "Ajouter un objectif");
+const boutonAjouter = (compte) =>
+  h("button.ajouter", { type: "button", "data-cle": `ajouter/${compte ?? ""}`, onclick: () => ouvrirFiche(null, { compte }) }, icone("plus"), "Ajouter une déclaration");
 
-// ---------- À cocher ----------
-function vueCocher() {
-  return [accueil(), entete(), maSemaine(), monMois(), monAnnee(), uneFois()];
+// ---------- Mes déclarations ----------
+function vueDeclarations() {
+  return [accueil(), h("section.partie.declare", { "aria-label": "Mes déclarations, compte par compte" },
+    comptesTries().filter(([cle]) => declarationsDe(cle).length).map(([cle, c]) => h("div.cadre.declaration", null,
+      h("h3", null, h("span.numero-titre", null, String(c.ordre), h("span.cache", null, ". ")), h("a", { href: `#compte/${cle}` }, c.titre)),
+      declarations(cle)))),
+    boutonAjouter()];
 }
-// Le grand chiffre du jour et les raccourcis.
+// Le titre, le verset et les raccourcis.
 function accueil() {
-  const faits = h("strong"), total = h("span"), semaine = h("p.accueil-semaine");
-  vivant(() => {
-    const j = C.compte(donnees, "jour", jour), s = C.compte(donnees, "semaine", C.lundiDe(jour));
-    faits.textContent = String(j.faits);
-    total.textContent = ` sur ${j.total}`;
-    semaine.textContent = fr(`Objectifs de la semaine : ${s.faits} sur ${s.total}`);
-  });
   const rond = (nom, texte, action) => h(typeof action === "string" ? "a.raccourci" : "button.raccourci", typeof action === "string" ? { href: action } : { type: "button", "data-cle": "raccourci/ajouter", onclick: action }, h("span.rond", null, icone(nom)), texte);
-  return h("section.accueil", { "aria-label": "Aujourd’hui" },
-    h("p.accueil-jour", null, C.majuscule(C.direJour(jour))),
-    h("p.accueil-chiffre", null, faits, total),
-    h("p", null, "objectifs du jour tenus"), semaine,
+  return h("section.accueil", { "aria-label": "Mes déclarations" },
+    h("h2.titre-plan", null, "Mes déclarations"),
+    h("blockquote.verset", null, h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12")),
     h("div.raccourcis", null,
-      rond("plus", "Ajouter", () => ouvrirFiche(null, { rythme: "jour" })),
+      rond("plus", "Ajouter", () => ouvrirFiche(null)),
       rond("oeil", "Vision", "#vision"), rond("bilan", "Bilans", "#bilans"), rond("etoile", "Priorités", "#priorites")));
 }
 // Sur petit écran, « Plus » mène aux parties qui n'ont pas leur place dans la barre du bas.
-const SUITE = [["suivi", "courbe", "Suivi mensuel", "Ce que vous avez tenu, mois par mois"], ["vision", "oeil", "Ma vision", "Vision personnelle, objectifs SMART, tâches, freins"], ["bilans", "bilan", "Bilans", "Réussites, défis, leçons et vision idéale"], ["priorites", "etoile", "Priorités et éloge", "Ce qui compte le plus pour moi"]];
+const SUITE = [["suivi", "courbe", "Suivi mensuel", "Objectif, progression et ajustement"], ["vision", "oeil", "Ma vision", "Vision personnelle, objectifs SMART, tâches, freins"], ["bilans", "bilan", "Bilans", "Réussites, défis, leçons et vision idéale"], ["priorites", "etoile", "Priorités et éloge", "Ce qui compte le plus pour moi"]];
 function vuePlus() {
   return partie("plus", "Plus", {}, h("ul.rangees", null, SUITE.map(([cle, nom, titre, aide]) =>
     h("li", null, h("a", { href: `#${cle}` }, h("span.rond", null, icone(nom)), h("span.texte", null, h("strong", null, titre), h("small", null, aide)), icone("droite"))))));
 }
-function entete() {
-  return h("section.jour", { "aria-label": "Verset" },
-    h("blockquote.verset", null, h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12")));
-}
-const JOURS_COURTS = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
-function maSemaine() {
-  const lundi = C.lundiDe(vus.semaine), jours = JOURS_COURTS.map((_, i) => C.decaler(lundi, i));
-  const actuelle = lundi === C.lundiDe(jour);
-  const quotidiens = C.objectifs(donnees, (o) => o.rythme === "jour" && jours.some((j) => C.enCours(o, j)));
-  const hebdos = C.aTenir(donnees, "semaine", lundi);
-  const compterJours = () => (actuelle ? [jour] : jours).map((j) => C.compte(donnees, "jour", j)).reduce((a, b) => ({ faits: a.faits + b.faits, total: a.total + b.total }), { faits: 0, total: 0 });
-  const compterSemaine = () => C.compte(donnees, "semaine", lundi);
 
-  const rang = (o, ...cellules) => {
-    const petit = h("small");
-    vivant(() => { petit.textContent = fr(details(objet(o.id), actuelle ? jour : lundi, false)); });
-    return h("tr", { role: "row" }, h("th", { scope: "row", role: "rowheader" }, h("span.texte", null, o.texte, petit), boutonModifier(o.id)), ...cellules);
-  };
-  const entre = (l, texte) => l.length > 0 && h("tr.entre", { role: "row" }, h("th", { scope: "colgroup", role: "columnheader", colspan: 8 }, texte));
-  const table = h("table.semaine", { role: "table" },
-    h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, h("th", { scope: "col", role: "columnheader" }, h("span.cache", null, "Objectif")),
-      jours.map((j, i) => h("th", { scope: "col", role: "columnheader", class: j === jour && "auj" }, JOURS_COURTS[i], h("strong", null, String(+j.slice(8))))))),
-    h("tbody", { role: "rowgroup" },
-      entre(quotidiens, "Chaque jour"),
-      quotidiens.map((o) => rang(o, jours.map((j, i) => h("td", { role: "cell", class: j === jour && "auj", "data-jour": `${JOURS_COURTS[i]}\n${+j.slice(8)}` },
-        j > jour || !C.enCours(o, j) ? h("span.pas-encore") : caseDe(o.id, j, `${o.texte}, ${C.direJour(j)}`))))),
-      entre(hebdos, "Chaque semaine"),
-      hebdos.map((o) => rang(o, h("td.large", { role: "cell", colspan: 7 }, h("label", null, caseDe(o.id, lundi, `${o.texte}, ${actuelle ? "cette semaine" : `semaine ${C.direSemaine(lundi)}`}`), h("span", null, actuelle ? "Fait cette semaine" : "Fait cette semaine-là")))))));
-
-  return partie("semaine", actuelle ? "Cette semaine" : `Semaine ${C.direSemaine(lundi)}`, {
-    compter: () => { const a = compterJours(), b = compterSemaine(); return { faits: a.faits + b.faits, total: a.total + b.total }; },
-    dire: () => { const a = compterJours(), b = compterSemaine(); return `${actuelle ? "Aujourd’hui" : "Jours"} : ${a.faits} sur ${a.total}. Semaine : ${b.faits} sur ${b.total}.`; },
-    nav: navPeriode("semaine"),
-    aide: actuelle && "Cochez la case du jour quand c’est fait. Tout s’enregistre seul.",
-  }, h("div.cadre", null, table), boutonAjouter({ rythme: "jour" }));
-}
-function monMois() {
-  const liste = C.aTenir(donnees, "mois", vus.mois);
-  const groupes = comptesTries().map(([cle, c]) => [c.titre, liste.filter((o) => o.compte === cle)]).filter(([, l]) => l.length);
-  const actuel = vus.mois.slice(0, 7) === jour.slice(0, 7);
-  return partie("mois", actuel ? `Ce mois-ci, ${C.direMois(jour.slice(0, 7))}` : C.majuscule(C.direMois(vus.mois.slice(0, 7))), {
-    compter: () => C.compte(donnees, "mois", vus.mois),
-    nav: navPeriode("mois"),
-    aide: "Cochez ce que vous avez tenu dans le mois.",
-  }, h("div.colonnes", null, groupes.map(([titre, l]) => h("div.groupe.cadre", null, teteDeGroupe("h3", titre, faitsParmi(l, vus.mois)), h("ul.lignes", null, l.map((o) => ligne(o.id, vus.mois)))))),
-  boutonAjouter({ rythme: "mois" }));
-}
-function monAnnee() {
-  const annee = vus.an.slice(0, 4);
-  return partie("annee", annee === jour.slice(0, 4) ? `Cette année, ${annee}` : `Année ${annee}`, { compter: () => C.compte(donnees, "an", vus.an), nav: navPeriode("an") },
-    h("div.cadre", null, h("ul.lignes.colonnes", null, C.aTenir(donnees, "an", vus.an).map((o) => ligne(o.id, vus.an, { avecCompte: true })))),
-    boutonAjouter({ rythme: "an" }));
-}
-function uneFois() {
-  const tous = C.objectifs(donnees, (o) => o.rythme === "unique");
-  const parDate = (a, b) => (a.echeance ?? "").localeCompare(b.echeance ?? "");
-  const groupes = [
-    ["À vérifier", tous.filter((o) => C.datePassee(o, jour)).sort(parDate), "La date prévue est passée. Cochez si c’est atteint, ou changez la date avec le crayon."],
-    ["Prochaines dates", tous.filter((o) => !o.atteint && o.echeance && !C.datePassee(o, jour)).sort(parDate)],
-    ["Sans date", tous.filter((o) => !o.atteint && !o.echeance)],
-    ["Atteints", tous.filter((o) => o.atteint).sort((a, b) => b.atteint.localeCompare(a.atteint))],
-  ].filter(([, l]) => l.length);
-  return partie("unefois", "À atteindre une fois", { compter: () => C.compte(donnees, "unique", jour) },
-    groupes.map(([titre, l, aide]) => h("div.bande.cadre", { class: titre === "À vérifier" ? "a-verifier" : null }, h("h3.tete-groupe", null, titre, h("span.chiffres", null, String(l.length))), aide && h("p.aide", null, aide), h("ul.lignes.colonnes", null, l.map((o) => ligne(o.id, jour, { avecCompte: true }))))),
-    boutonAjouter({ rythme: "unique" }));
-}
-
-// ---------- fiche d'un objectif ----------
+// ---------- fiche d'une déclaration ----------
 function ouvrirFiche(id, modele = {}) {
-  const o = id ? objet(id) : { texte: "", compte: "spirituel", rythme: "unique", ...modele };
-  const champ = (nom, ...e) => h("label.champ", null, h("span", null, nom), ...e);
-  const choix = (nom, options, valeur) => h("select", { name: nom, value: valeur }, options.map(([v, t]) => h("option", { value: v }, t)));
-  const texte = h("textarea", { name: "texte", required: true, rows: 2, maxlength: 500, value: o.texte });
-  const rythme = choix("rythme", Object.entries(C.RYTHMES), o.rythme);
-  const echeance = champ("Date prévue (facultatif)", h("input", { type: "month", name: "echeance", min: "2000-01", max: "2099-12", value: o.echeance ?? "" }));
-  const suivreRythme = () => { echeance.hidden = rythme.value !== "unique"; };
-  rythme.addEventListener("change", suivreRythme);
-  suivreRythme();
+  const o = id ? objet(id) : { texte: "", ...modele };
+  const champ = (nom, e) => h("label.champ", null, h("span", null, nom), e);
+  const texte = h("textarea", { name: "texte", required: true, rows: 3, maxlength: 500, value: o.texte });
+  const compte = h("select", { name: "compte", value: o.compte ?? comptesTries()[0][0] }, comptesTries().map(([cle, c]) => h("option", { value: cle }, c.titre)));
   const fiche = $("#fiche");
   const valider = (e) => {
     e.preventDefault();
-    const f = new FormData(formulaire), v = (nom) => String(f.get(nom) ?? "").trim();
-    if (!v("texte")) return texte.focus();
-    const cible = Number(v("cible").replace(",", ".")) || null;
-    const neuf = { texte: v("texte").replace(/\s+/g, " "), compte: v("compte"), rythme: v("rythme"), cible, unite: cible ? v("unite") || null : null, echeance: v("rythme") === "unique" && /^\d{4}-\d\d$/.test(v("echeance")) ? v("echeance") : null };
+    const neuf = { texte: texte.value.replace(/\s+/g, " ").trim(), compte: compte.value };
+    if (!neuf.texte) return texte.focus();
     if (id) {
-      const operations = Object.entries(neuf).filter(([c, x]) => (o[c] ?? null) !== x).map(([c, valeur]) => ({ chemin: ["objectifs", id, c], valeur }));
+      const operations = Object.entries(neuf).filter(([c, x]) => o[c] !== x).map(([c, valeur]) => ({ chemin: ["objectifs", id, c], valeur }));
       if (operations.length) modifier(operations, { redessiner: true });
     } else {
-      const valeur = Object.fromEntries(Object.entries(neuf).filter(([, x]) => x !== null));
-      valeur.ordre = Math.max(0, ...Object.values(donnees.objectifs).map((x) => x.ordre ?? 0)) + 10;
-      if (valeur.rythme !== "unique") valeur.depuis = C.bornes(valeur.rythme, jour)[0];
-      modifier([{ chemin: ["objectifs", `n${Date.now().toString(36)}`], valeur }], { redessiner: true });
-      annoncer("Objectif ajouté.");
+      const ordre = Math.max(0, ...Object.values(donnees.objectifs).map((x) => x.ordre ?? 0)) + 10;
+      modifier([{ chemin: ["objectifs", `n${Date.now().toString(36)}`], valeur: { ...neuf, rythme: "unique", ordre } }], { redessiner: true });
+      annoncer("Déclaration ajoutée.");
     }
     fiche.close();
   };
-  const formulaire = h("form", { method: "dialog", onsubmit: valider },
-    h("h2", { id: "fiche-titre" }, id ? "Modifier l’objectif" : "Nouvel objectif"),
-    champ("Mon objectif", texte),
-    h("div.champs", null,
-      champ("Compte", choix("compte", comptesTries().map(([cle, c]) => [cle, c.titre]), o.compte)),
-      champ("Rythme", rythme),
-      champ("Quantité à atteindre (facultatif)", h("input", { name: "cible", inputmode: "decimal", placeholder: "Exemple : 4", value: o.cible ? String(o.cible).replace(".", ",") : "" })),
-      champ("De quoi ?", h("input", { name: "unite", maxlength: 30, placeholder: "Exemple : livres", value: o.unite ?? "" })),
-      echeance),
+  fiche.replaceChildren(h("form", { method: "dialog", onsubmit: valider },
+    h("h2", { id: "fiche-titre" }, id ? "Modifier la déclaration" : "Nouvelle déclaration"),
+    champ("Ma déclaration", texte), champ("Compte", compte),
     h("div.actions", null,
       h("button.bouton.plein", { type: "submit" }, "Enregistrer"),
       h("button.bouton", { type: "button", onclick: () => fiche.close() }, "Annuler"),
-      id && h("button.lien.retirer", { type: "button", onclick: () => { fiche.close(); retirer(id); } }, "Retirer cet objectif")));
-  fiche.replaceChildren(formulaire);
+      id && h("button.lien.retirer", { type: "button", onclick: () => { fiche.close(); retirer(id); } }, "Retirer cette déclaration"))));
   fiche.showModal();
   if (!id) texte.focus();
 }
-// Un engagement déjà coché garde son passé : il s'arrête à la période en cours. Le reste s'efface.
 function retirer(id) {
-  const o = objet(id), coches = donnees.coches[id];
-  const garder = o.rythme !== "unique" && coches && Object.keys(coches).some((c) => c !== C.periode(o.rythme, jour));
-  const { id: _, ...copie } = structuredClone(o);
-  const anciennes = coches && structuredClone(coches);
-  modifier(garder ? [{ chemin: ["objectifs", id, "fini"], valeur: C.bornes(o.rythme, jour)[0] }]
-    : [{ chemin: ["coches", id], valeur: null }, { chemin: ["objectifs", id], valeur: null }], { redessiner: true });
-  annoncer("Objectif retiré.", "Annuler", () => modifier(garder ? [{ chemin: ["objectifs", id, "fini"], valeur: null }]
-    : [{ chemin: ["objectifs", id], valeur: copie }, ...(anciennes ? [{ chemin: ["coches", id], valeur: anciennes }] : [])], { redessiner: true }));
+  const copie = structuredClone(donnees.objectifs[id]), coches = structuredClone(donnees.coches?.[id]);
+  modifier([...(coches ? [{ chemin: ["coches", id], valeur: null }] : []), { chemin: ["objectifs", id], valeur: null }], { redessiner: true });
+  annoncer("Déclaration retirée.", "Annuler", () => modifier([{ chemin: ["objectifs", id], valeur: copie }, ...(coches ? [{ chemin: ["coches", id], valeur: coches }] : [])], { redessiner: true }));
 }
 
 // ---------- textes modifiables ----------
@@ -503,29 +344,24 @@ function choisirAnnee(cle, liste, rempli) {
 }
 
 // ---------- Mes 9 comptes ----------
-const objectifsDe = (cle) => C.objectifs(donnees, (o) => o.compte === cle && (o.rythme === "unique" || C.enCours(o, jour)));
-const avancement = (cle) => { const l = objectifsDe(cle); return { faits: l.filter((o) => C.estFait(donnees, o, jour)).length, total: l.length }; };
 function vueComptes() {
   return partie("comptes", "Mes 9 comptes", { aide: "Comment puis-je aller de là où je suis jusque-là où je veux être ?" },
     h("ol.comptes", null, comptesTries().map(([cle, c]) => {
-      const trait = h("span.trait"), chiffres = h("span.chiffres");
-      vivant(() => { const { faits, total } = avancement(cle); trait.style.setProperty("--part", total ? faits / total : 0); chiffres.textContent = fr(`${faits} sur ${total}`); });
-      return h("li", null, h("a", { href: `#compte/${cle}`, "data-cle": `compte/${cle}` }, h("span.numero", null, String(c.ordre)), h("span.nom", null, c.titre), trait, chiffres, icone("droite")));
+      return h("li", null, h("a", { href: `#compte/${cle}`, "data-cle": `compte/${cle}` }, h("span.numero", null, String(c.ordre)), h("span.nom", null, c.titre), h("span.chiffres", null, combien(cle)), icone("droite")));
     })));
 }
 function vueCompte(cle) {
   const tous = comptesTries(), i = tous.findIndex(([c]) => c === cle);
   if (i < 0) return vueComptes();
   const c = tous[i][1], base = ["comptes", cle], voisin = (n) => tous[(i + n + tous.length) % tous.length];
-  const groupes = Object.entries(C.RYTHMES).map(([r, nom]) => [nom, objectifsDe(cle).filter((o) => o.rythme === r)]).filter(([, l]) => l.length);
   return [
     h("p.retour", null, h("a", { href: "#comptes" }, icone("gauche"), "Tous les comptes")),
-    partie("compte", `Compte ${c.ordre} : ${c.titre}`, { compter: () => avancement(cle) },
+    partie("compte", `Compte ${c.ordre} : ${c.titre}`, {},
       h("div.citations", null, c.citations.map((x) => h("blockquote", null, h("p", null, `« ${x.texte} »`), h("cite", null, x.auteur)))),
       h("div.deux", null,
         h("div", null, h("h3", null, "Déclaration d’objectif"),
-          groupes.map(([nom, l]) => h("div.groupe.cadre", null, teteDeGroupe("h4", nom, faitsParmi(l, jour)), h("ul.lignes", null, l.map((o) => ligne(o.id, jour))))),
-          boutonAjouter({ compte: cle, rythme: "unique" })),
+          h("div.cadre.declaration", null, declarations(cle)),
+          boutonAjouter(cle)),
         h("div.cote", null,
           bloc([...base, "avenir"], { titre: "Comment j’imagine mon avenir", classe: "carte" }),
           bloc([...base, "realite"], { titre: "Réalité actuelle", classe: "carte" }),
@@ -819,26 +655,12 @@ function vueSuivi() {
   const premiere = Math.min(+jour.slice(0, 4), ...Object.keys(donnees.suivi ?? {}).map(Number));
   const liste = Array.from({ length: +jour.slice(0, 4) + 1 - premiere + 1 }, (_, i) => String(premiere + i));
   const colonnes = [["objectif", "Objectif"], ["progression", "Progression"], ["ajustement", "Action d’ajustement"]];
-  const tenu = (mois) => {
-    const e = h("div.tenu");
-    vivant(() => {
-      const b = mois > jour.slice(0, 7) ? {} : C.bilanDuMois(donnees, mois, jour);
-      const l = [["jour", "Jours"], ["semaine", "Semaines"], ["mois", "Mois"]].filter(([r]) => b[r]?.total);
-      e.replaceChildren(...l.map(([r, nom]) => {
-        const trait = h("span.trait");
-        trait.style.setProperty("--part", b[r].faits / b[r].total);
-        return h("p", null, h("span", null, nom), h("strong", null, `${nb(b[r].faits)} sur ${nb(b[r].total)}`), trait);
-      }));
-      if (!l.length) e.replaceChildren(h("p.rien", null, mois > jour.slice(0, 7) ? "À venir" : "Pas de coche"));
-    });
-    return e;
-  };
-  return partie("suivi", "Suivi mensuel", { nav: choisirAnnee("suivi", liste, () => true), aide: "La colonne « Tenu » se calcule seule avec vos coches. Écrivez le reste à la fin de chaque mois." },
+  return partie("suivi", "Suivi mensuel", { nav: choisirAnnee("suivi", liste, () => true), aide: "À remplir à la fin du mois, si vous le souhaitez." },
     h("table.a-remplir.mensuel", { role: "table", "aria-label": `Suivi mensuel ${annee}` },
-      h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, ["Mois", "Tenu", ...colonnes.map(([, n]) => n)].map((n) => h("th", { scope: "col", role: "columnheader" }, n)))),
+      h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, ["Mois", ...colonnes.map(([, n]) => n)].map((n) => h("th", { scope: "col", role: "columnheader" }, n)))),
       h("tbody", { role: "rowgroup" }, C.MOIS.map((nom, m) => {
         const mois = `${annee}-${String(m + 1).padStart(2, "0")}`;
-        return h("tr", { role: "row", class: mois === jour.slice(0, 7) && "auj" }, h("th", { scope: "row", role: "rowheader" }, C.majuscule(nom)), h("td", { role: "cell", "data-nom": "Tenu" }, tenu(mois)),
+        return h("tr", { role: "row", class: mois === jour.slice(0, 7) && "auj" }, h("th", { scope: "row", role: "rowheader" }, C.majuscule(nom)),
           colonnes.map(([cle, n]) => h("td", { role: "cell", "data-nom": n }, bloc(["suivi", annee, mois.slice(5), cle], { titre: null, nom: `${n}, ${nom} ${annee}`, indice: "Écrire ici", liste: false, classe: "discret" }))));
       }))));
 }
@@ -1089,11 +911,11 @@ function vueFamille() {
 }
 
 // ---------- affichage ----------
-const VUES = { plus: vuePlus, famille: vueFamille, rapport: vueFamille, "objectifs-famille": vueFamille, cocher: vueCocher, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, suivi: vueSuivi, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
+const VUES = { plus: vuePlus, famille: vueFamille, rapport: vueFamille, "objectifs-famille": vueFamille, declarations: vueDeclarations, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, suivi: vueSuivi, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
 function afficher() {
   viderSaisies();
   const [demande, detail] = location.hash.slice(1).split("/");
-  const nom = VUES[demande] ? demande : "cocher";
+  const nom = VUES[demande] ? demande : "declarations";
   const cle = document.activeElement?.dataset?.cle, y = scrollY;
   vivants = [];
   $("#vue").replaceChildren(...[VUES[nom](detail)].flat());
@@ -1114,7 +936,6 @@ function afficher() {
 function changerDeJour() {
   if (jour === C.aujourdhui()) return;
   jour = C.aujourdhui();
-  vus = { semaine: jour, mois: jour, an: jour };
   if (donnees && !$("#fiche").open) afficher();
 }
 addEventListener("hashchange", () => { if (!donnees) return; afficher(); scrollTo(0, 0); $("#vue").focus({ preventScroll: true }); });
