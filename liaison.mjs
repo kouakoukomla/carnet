@@ -1,8 +1,8 @@
 // Sur le téléphone : la page lit et écrit directement dans le dépôt GitHub privé.
 // La clé GitHub reste sur l'appareil, chiffrée par le mot de passe ; elle n'est en clair qu'en mémoire.
 // Après l'ouverture, la « veille » la garde cinq minutes, pour qu'actualiser ou rouvrir la page ne la verrouille pas.
-import * as C from "./calculs.mjs?v=c6cfdaef33";
-import { resume } from "./resume.mjs?v=c6cfdaef33";
+import * as C from "./calculs.mjs?v=677df0542d";
+import { resume } from "./resume.mjs?v=677df0542d";
 
 const PROPRIETAIRE = location.hostname.split(".")[0], DEPOT = "plan-de-vie";
 const API = `https://api.github.com/repos/${PROPRIETAIRE}/${DEPOT}`;
