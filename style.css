@@ -694,3 +694,17 @@ ol.comptes { display: block; padding: .5rem; }
 .deux .declaration { margin-top: .75rem; padding-top: .25rem; }
 .deux .declarations { padding-top: 0; }
 .declarations .modifier { align-self: center; margin-block: -.35rem; }
+
+/* bilan de l'année en chiffres */
+.par-compte, .resultats { margin: 0; padding: .5rem 0 .25rem; list-style: none; }
+.par-compte li { display: grid; grid-template-columns: 1fr auto; gap: .4rem 1rem; padding: .6rem 0; }
+.par-compte .trait { grid-column: 1 / -1; height: 8px; margin: 0; }
+.resultats li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem 1.5rem; align-items: center; padding: .8rem 0; }
+.resultats li + li { border-top: 1px solid var(--filet); }
+.resultats small { display: block; color: var(--gris); }
+.resultat { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; }
+.resultat strong { min-width: 3.5rem; text-align: right; }
+.chiffres-annee > .cadre { margin-top: 1.25rem; }
+.vers-bilan { padding-top: 1rem; }
+.vers-bilan a { display: inline-flex; align-items: center; gap: .6rem; font-weight: 600; }
+@media (max-width: 47.5rem) { .resultats li { grid-template-columns: 1fr; } .resultat { justify-content: space-between; } }

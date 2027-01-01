@@ -234,6 +234,19 @@ export function bilanDeLAnnee(donnees, annee, jour) {
   };
 }
 
+// Bilan d'une année : chaque objectif, atteint ou pas, et la part faite compte par compte.
+// Dès décembre, on ne parle plus de rythme : c'est atteint, ou ce ne l'est pas.
+export function bilanFinal(donnees, annee, jour) {
+  const lignes = annuels(donnees, annee).map((o) => ({ ...o, part: avance(donnees, o), etat: statut(donnees, o, jour) }));
+  const moyenne = (l) => (l.length ? l.reduce((s, o) => s + o.part, 0) / l.length : 0);
+  const chiffres = (l) => ({ total: l.length, atteints: l.filter((o) => o.part >= 1).length, part: moyenne(l) });
+  return {
+    ...chiffres(lignes), lignes,
+    moment: jour > `${annee}-12-31` ? "fini" : jour >= `${annee}-12-01` ? "decembre" : jour >= `${annee}-01-01` ? "encours" : "avenir",
+    comptes: [...new Set(lignes.map((o) => o.compte))].map((cle) => ({ cle, ...chiffres(lignes.filter((o) => o.compte === cle)) })),
+  };
+}
+
 // ---------- enfants ----------
 // Ce qu'il y a à revoir pour un enfant, proposé dans le menu déroulant du Plan familial.
 export const POINTS_ENFANT = [

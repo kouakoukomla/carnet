@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=ac2832da57";
-import * as L from "./liaison.mjs?v=ac2832da57"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=52103aea54";
+import * as L from "./liaison.mjs?v=52103aea54"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -198,7 +198,7 @@ function accueil() {
       rond("oeil", "Vision", "#vision"), rond("bilan", "Bilans", "#bilans"), rond("etoile", "Priorités", "#priorites")));
 }
 // Sur petit écran, « Plus » mène aux parties qui n'ont pas leur place dans la barre du bas.
-const SUITE = [["vision", "oeil", "Ma vision", "Vision personnelle, objectifs SMART, tâches, freins"], ["bilans", "bilan", "Bilans", "Réussites, défis, leçons et vision idéale"], ["priorites", "etoile", "Priorités et éloge", "Ce qui compte le plus pour moi"]];
+const SUITE = [["vision", "oeil", "Ma vision", "Vision personnelle, objectifs SMART, tâches, freins"], ["bilans", "bilan", "Bilans", "Mes objectifs de l’année en chiffres, réussites, défis, leçons"], ["priorites", "etoile", "Priorités et éloge", "Ce qui compte le plus pour moi"]];
 function vuePlus() {
   return partie("plus", "Plus", {}, h("ul.rangees", null, SUITE.map(([cle, nom, titre, aide]) =>
     h("li", null, h("a", { href: `#${cle}` }, h("span.rond", null, icone(nom)), h("span.texte", null, h("strong", null, titre), h("small", null, aide)), icone("droite"))))));
@@ -394,6 +394,7 @@ function vueObjectifs() {
     }, liste.length > 0 && verdict(annee),
     groupes.map(([titre, l]) => h("div.groupe.cadre", null, h("h3.tete-groupe", null, titre, h("span.chiffres", null, pluriel(l.length, "objectif"))), h("ul.lignes", null, l.map((o) => ligneAnnuelle(annee, o.id))))),
     h("button.ajouter", { type: "button", "data-cle": "ajouter-annuel", onclick: () => ficheAnnuelle(annee) }, icone("plus"), `Ajouter un objectif ${annee}`),
+    liste.length > 0 && h("p.vers-bilan", null, h("a", { href: "#bilans", onclick: () => { annees.chiffres = annee; } }, icone("bilan"), `Voir le bilan ${annee}`)),
     reprendre(annee, liste)),
     liste.length > 0 && partie("courbe", `Avancement de l’année ${annee}`, { aide: "Moyenne de tous vos objectifs, mois par mois." }, courbe(annee), chiffresDuMois(annee)),
   ].filter(Boolean);
@@ -688,21 +689,52 @@ function vueVision() {
 
 // ---------- Bilans ----------
 const DOMAINES = [["carriere", "Carrière et étude"], ["sante", "Santé"], ["finances", "Finances"], ["spirituel", "Spirituel"]];
+// Les chiffres de l'année : ce qui est atteint, compte par compte, puis objectif par objectif.
+function bilanChiffre() {
+  const present = jour.slice(0, 4), liste = Object.keys(donnees.annuels ?? {}).filter((a) => C.annuels(donnees, a).length).sort();
+  if (!liste.length) return null;
+  const annee = (annees.chiffres ??= liste.filter((a) => a <= present).at(-1) ?? liste[0]), b = C.bilanFinal(donnees, annee, jour);
+  const reste = b.total - b.atteints, clos = b.moment === "fini" || b.moment === "decembre";
+  const phrase = b.atteints === b.total ? `Tous vos objectifs ${annee} sont atteints.`
+    : b.moment === "fini" ? `L’année est terminée : ${pluriel(b.atteints, "objectif atteint", "objectifs atteints")} sur ${b.total}.`
+      : b.moment === "decembre" ? `C’est le mois du bilan : il reste ${pluriel(reste, "objectif")} à atteindre avant le 31 décembre.`
+        : b.moment === "encours" ? `Bilan provisoire au ${C.direJour(jour, { semaine: false })}. Il devient définitif fin décembre ${annee}.`
+          : `L’année ${annee} n’a pas encore commencé.`;
+  const jauge = (part) => { const e = h("span.trait"); e.style.setProperty("--part", part); return e; };
+  const ligne = (o) => {
+    const fait = o.part >= 1, quand = o.mesure === "oui" && C.atteintLe(donnees, o);
+    const n = o.mesure === "nombre" ? C.quantite(o) : C.etapes(o).filter((e) => e.fait).length;
+    const detail = o.mesure === "oui" ? (quand ? `Atteint le ${C.direJour(quand, { semaine: false })}` : b.moment === "fini" ? "Pas fait" : "Pas encore fait")
+      : `${nb(n)} sur ${o.mesure === "nombre" ? `${nb(o.cible)} ${o.unite ?? ""}`.trim() : pluriel(C.total(o), "étape")}`;
+    return h("li", null, h("span.texte", null, o.texte, h("small", null, detail)),
+      h("span.resultat", null, etiquette(o.etat, b.moment === "decembre" && !fait ? "Pas encore atteint" : C.STATUTS[o.etat]), h("strong", null, pourcent(o.part))));
+  };
+  return partie("chiffres-annee", `Bilan de mes objectifs ${annee}`, { nav: liste.length > 1 && choisirAnnee("chiffres", liste, () => true) },
+    h("div.verdict", null,
+      h("ul.scores", null, [[String(b.atteints), `${b.atteints > 1 ? "atteints" : "atteint"} sur ${b.total}`], [String(reste), clos ? (reste > 1 ? "non atteints" : "non atteint") : "à atteindre"], [pourcent(b.part), "du chemin fait"]].map(([n, nom]) => h("li", null, h("strong", null, n), h("span", null, nom)))),
+      h("p", null, phrase)),
+    h("div.cadre", null, h("h3", null, "Par compte"), h("ul.par-compte", null, b.comptes.map((c) =>
+      h("li", null, h("span", null, titreDuCompte(c.cle)), h("span.chiffres", null, `${c.atteints} sur ${c.total} · ${pourcent(c.part)}`), jauge(c.part))))),
+    h("div.cadre", null, h("h3", null, "Objectif par objectif"), h("ul.resultats", null, b.lignes.map(ligne))),
+    h("div.cadre", null, h("h3", null, "Mois par mois"), courbe(annee), chiffresDuMois(annee)));
+}
 const IDEAUX = [["carriere", "Carrière et étude"], ["sante", "Santé"], ["developpement", "Développement personnel"], ["relations", "Relations"], ["christ", "Ma relation avec Christ, vie spirituelle"]];
 function vueBilans() {
   const suite = (debut, fin) => Array.from({ length: fin - debut + 1 }, (_, i) => String(debut + i));
   const present = +jour.slice(0, 4);
+  const fin = jour.slice(5, 7) === "12";
   const plein = (racine) => (a) => Object.values(donnees[racine]?.[a] ?? {}).some((x) => (typeof x === "string" ? x : Object.values(x ?? {}).some(Boolean)));
-  const dernier = (racine, liste) => liste.filter(plein(racine)).at(-1) ?? liste.at(-1);
-  const anneesBilan = suite(2024, present), anneesVision = suite(2025, present + 1);
-  const a = (annees.bilans ??= dernier("bilans", anneesBilan)), v = (annees.visions ??= dernier("visions", anneesVision));
+  // Tout part de 2026. On écrit le bilan de l'année qui s'achève, et la vision de celle qui vient.
+  const anneesBilan = suite(2026, Math.max(2026, present)), anneesVision = suite(2026, present + 1);
+  const a = (annees.bilans ??= String(Math.max(2026, fin ? present : present - 1))), v = (annees.visions ??= String(fin ? present + 1 : present));
   return [
-    partie("bilan", `Bilan ${a}`, { nav: choisirAnnee("bilans", anneesBilan, plein("bilans")) },
+    bilanChiffre(),
+    partie("bilan", `Bilan ${a}, avec mes mots`, { nav: choisirAnnee("bilans", anneesBilan, plein("bilans")) },
       h("div.bilan", null, DOMAINES.map(([cle, nom]) => h("div.rangee", null, h("h3", null, nom),
         [["reussites", `Réussites en ${a}`], ["defis", "Défis rencontrés"], ["lecons", "Leçons apprises"]].map(([c, titre]) => bloc(["bilans", a, cle, c], { titre, niveau: "h4", nom: `${titre}, ${nom}`, classe: c })))))),
     partie("ideal", `Ma vision idéale pour ${v}`, { nav: choisirAnnee("visions", anneesVision, plein("visions")) },
       h("div.plans", null, IDEAUX.map(([cle, nom]) => bloc(["visions", v, cle], { titre: nom, classe: "carte" })))),
-  ];
+  ].filter(Boolean);
 }
 
 // ---------- Priorités et éloge ----------
