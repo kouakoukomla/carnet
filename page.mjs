@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=5bbca0c3a5";
-import * as L from "./liaison.mjs?v=5bbca0c3a5"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=5aa829dc6a";
+import * as L from "./liaison.mjs?v=5aa829dc6a"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -1020,7 +1020,65 @@ setInterval(changerDeJour, 30_000);
 for (const a of $("#menu").children) a.prepend(icone(a.dataset.icone));
 $("#aller").addEventListener("click", () => $("#vue").focus());
 
+// L'ouverture : une barre frappe les lettres qui tombent, elles forment « Plan de vie »,
+// puis la barre se redresse et devient le « l ». Toucher l'écran ou une touche la passe.
+async function ouverture() {
+  if (!["", "#declarations"].includes(location.hash) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const lettres = [..."Plan de vie"].map((c) => h("span", null, c === " " ? "\u00a0" : c));
+  const ligne = h("i"), mot = h("p", null, lettres, ligne), rideau = h("div.ouverture", { "aria-hidden": "true" }, mot);
+  let fini = false;
+  const finir = () => {
+    if (fini) return;
+    fini = true;
+    removeEventListener("keydown", finir);
+    $("#vue").classList.remove("entree");
+    void $("#vue").offsetWidth;
+    $("#vue").classList.add("entree");
+    mot.animate({ transform: ["none", "scale(1.12)"] }, { duration: 420, easing: "ease-in", fill: "forwards" });
+    rideau.animate({ opacity: [1, 0] }, { duration: 420, fill: "forwards" });
+    setTimeout(() => rideau.remove(), 430);
+  };
+  rideau.addEventListener("pointerdown", finir);
+  addEventListener("keydown", finir);
+  document.body.append(rideau);
+  const style = getComputedStyle(mot), police = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  await Promise.race([document.fonts.load(police, "Plan de vie").catch(() => {}), new Promise((ok) => setTimeout(ok, 1200))]);
+  if (fini) return;
+  const mesure = document.createElement("canvas").getContext("2d");
+  mesure.font = police;
+  const l = mesure.measureText("l"), haut = l.actualBoundingBoxAscent, epais = l.actualBoundingBoxRight + l.actualBoundingBoxLeft;
+  const sol = ligne.getBoundingClientRect().bottom, barre = lettres[1], boite = barre.getBoundingClientRect(), bx = boite.left + boite.width / 2;
+  const CHUTE = 520, VOL = 640, ECART = 240, DEBUT = 480, PETIT = .36;
+  const ordre = [10, 9, 8, 6, 5, 3, 2, 0], coup = (k) => DEBUT + CHUTE + k * ECART, dernier = coup(ordre.length - 1);
+  ordre.forEach((n, k) => {
+    const e = lettres[n], b = e.getBoundingClientRect(), cx = b.left + b.width / 2, cy = sol - haut * .36, sens = n ? 1 : -1;
+    const dx = bx - cx, dy = haut * .36 - epais - haut * .36 * PETIT, pas = [], tout = CHUTE + VOL + 200;
+    e.style.transformOrigin = `50% ${cy - b.top}px`;
+    const poser = (t, x, y, angle, taille) => pas.push({ offset: t / tout, transform: `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${taille})` });
+    for (let i = 0; i <= 8; i++) { const u = i / 8; poser(u * CHUTE, dx, dy - (cy + haut) * (1 - u * u), 0, PETIT); }
+    const arc = haut * (n ? 1.5 : 1.9);
+    for (let i = 1; i <= 20; i++) { const u = i / 20; poser(CHUTE + u * VOL, dx * (1 - u), dy * (1 - u) - 4 * arc * u * (1 - u), sens * 360 * (1 - (1 - u) ** 1.6), PETIT + (1 - PETIT) * u ** .8); }
+    poser(tout - 110, 0, -haut * .07, 0, 1);
+    poser(tout, 0, 0, 0, 1);
+    e.animate(pas, { duration: tout, delay: coup(k) - CHUTE, fill: "both" });
+  });
+  const total = dernier + VOL + 200, bas = haut / 2 - epais / 2, gestes = [];
+  barre.style.transformOrigin = `50% ${sol - haut / 2 - boite.top}px`;
+  const geste = (t, angle, x = 0, y = bas, easing = "ease-out") => gestes.push({ offset: t / total, transform: `translate(${x}px, ${y}px) rotate(${angle}deg)`, easing });
+  geste(0, -180, -(bx + haut));
+  geste(420, 90);
+  ordre.forEach((n, k) => { const s = n ? 1 : -1; geste(coup(k) - 70, 90); geste(coup(k), 90 + 16 * s); geste(coup(k) + 60, 90 - 14 * s); geste(coup(k) + 120, 90); });
+  geste(dernier + 200, 90, 0, bas, "ease-in-out");
+  geste(dernier + 560, -7, 0, -haut * .06);
+  geste(dernier + 700, 0, 0, 0);
+  geste(total, 0, 0, 0);
+  barre.animate(gestes, { duration: total, fill: "both" });
+  mot.style.visibility = "visible";
+  setTimeout(finir, total + 550);
+}
+
 await L.ouvrir($("#vue"), h);
+ouverture();
 try {
   await charger();
   direSauvegarde();

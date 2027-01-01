@@ -1,5 +1,5 @@
 // Fabrique README.md : le résumé du plan, lisible sur github.com (téléphone compris) une fois connecté.
-import * as C from "./calculs.mjs?v=5bbca0c3a5";
+import * as C from "./calculs.mjs?v=5aa829dc6a";
 
 const uneLigne = (t) => t.replace(/\s+/g, " ").trim();
 
