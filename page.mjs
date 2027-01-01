@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=a8db6b4a39";
-import * as L from "./liaison.mjs?v=a8db6b4a39"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=4371d600ac";
+import * as L from "./liaison.mjs?v=4371d600ac"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -959,7 +959,7 @@ function vueFamille() {
 }
 
 // ---------- Entreprise ----------
-// Les noms et le logo viennent des données : la page en ligne, publique, ne les contient pas.
+// Les noms viennent des données : la page en ligne, publique, ne les contient pas.
 const nomDuVolet = (cle) => [cle === "famille" ? "Famille" : "Entreprise", donnees[cle]?.nom].filter(Boolean).join(" ");
 const TERMES = [["ct", "Court terme", "drapeau"], ["mt", "Moyen terme", "cible"], ["lt", "Long terme", "etoile"]];
 function vueEntreprise() {
@@ -970,7 +970,6 @@ function vueEntreprise() {
   const a = (annees.entreprise ??= String(Math.max(2027, +jour.slice(0, 4))));
   return h("div.famille.entreprise", null,
     h("section.accueil", { "aria-label": nomDuVolet("entreprise") },
-      e.logo && h("img.logo", { src: e.logo, width: 400, height: 400, alt: `Logo ${e.nom ?? ""}`.trim() }),
       h("h2.titre-plan", null, accentuer(nomDuVolet("entreprise")))),
     partie("vision-entreprise", "Vision et mission", {}, h("div.plans.visions", null,
       bloc(["entreprise", "vision"], { titre: avecIcone("oeil", "Vision"), nom: "Vision de l’entreprise", liste: false }),
