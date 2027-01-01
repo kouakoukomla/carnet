@@ -1122,57 +1122,35 @@ html:has([data-vue="accueil"]) { background: #fff; }
 @media (min-width: 48rem) { .nuit .icones { grid-template-columns: repeat(5, minmax(0, 1fr)); } .nuit .icones a:last-child { flex-direction: column; align-items: flex-start; justify-content: space-between; grid-column: auto; min-height: 8.4rem; } .nuit .icones strong, .nuit .icones a:last-child strong { align-items: flex-start; min-height: 3.75em; } }
 @media (min-width: 64rem) { .nuit-bas { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-inline: 0; padding: 2.25rem; border-radius: 1.75rem; } .nuit-calendrier { margin: 0; } }
 
-/* page verrouillée (téléphone) : noire, écrits blancs, portrait dans telephone/verrou.webp */
-html:has([data-verrou]) { background: #000; color-scheme: dark; }
-body[data-verrou] { display: flex; flex-direction: column; min-height: 100dvh; padding: 0; background: none; color: #fff; }
-[data-verrou]::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(images/verrou.webp) center top / cover no-repeat; }
-[data-verrou="cle"]::before { background: linear-gradient(rgb(0 0 0 / .74), rgb(0 0 0 / .74)), url(images/verrou.webp) center top / cover no-repeat; }
-[data-verrou] .panneau { position: static; display: block; width: auto; height: auto; padding: 0; border: 0; background: none; }
-[data-verrou] .tete { display: block; color: #fff; padding: max(3.5rem, 9dvh) 1.5rem 0; background: none; }
-[data-verrou] .tete h1 { width: auto; max-width: none; margin: 0; font-size: clamp(2.6rem, 15vw, 4.2rem); text-align: center; }
-[data-verrou] main { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 27rem; margin: 0 auto; padding: 2rem 1.5rem 0; color: #fff; }
-[data-verrou] .pied { margin: 0; padding: 1rem 1.5rem max(1rem, env(safe-area-inset-bottom)); background: none; color: #fff; font-size: .9rem; }
-.verrou { width: 100%; max-width: none; margin: auto 0 0; padding: 0; }
-[data-verrou="cle"] .verrou { margin-top: 0; }
-.verrou h2 { margin: 0; color: #fff; font-size: 2rem; font-weight: 650; letter-spacing: -.03em; line-height: 1.15; text-align: center; }
-.verrou-aide { margin: .6rem 0 1.5rem; font-size: 1.05rem; line-height: 1.5; text-align: center; text-wrap: balance; }
-.verrou .champ input { min-height: 3.4rem; border: 1px solid rgb(255 255 255 / .55); border-radius: .8rem; background: rgb(0 0 0 / .5); color: #fff; }
-.verrou .champ input:-webkit-autofill { -webkit-text-fill-color: #fff; caret-color: #fff; transition: background-color 99999s; }
-.verrou ::placeholder { color: #c4c4c4; }
-.verrou .etapes a { color: #fff; }
-.verrou .actions { display: grid; gap: .8rem; }
-.verrou .bouton { width: 100%; min-height: 3.5rem; border: 1px solid #fff; border-radius: .8rem; background: none; color: #fff; }
-.verrou .bouton:hover { background: rgb(255 255 255 / .14); color: #fff; }
-.verrou .bouton.plein { border-color: #3a3a3a; background: #3a3a3a; color: #fff; }
-.verrou .bouton.plein:hover { background: #505050; color: #fff; }
-.verrou :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.verrou-erreur { margin: .75rem 0 0; padding: .6rem .9rem; border-radius: .8rem; background: rgb(0 0 0 / .72); color: #fff; font-weight: 500; line-height: 1.45; text-align: center; }
-@media (min-width: 48rem) { [data-verrou]::before { left: auto; width: calc(100vh * .462); background-size: cover; -webkit-mask: linear-gradient(90deg, transparent, #000 18%); mask: linear-gradient(90deg, transparent, #000 18%); } }
-
-/* écritures du verrou : lettres fines, un mot en italique à empattements, du blanc vers le gris */
+/* page verrouillée (téléphone) : blanche, écrits noirs, petit portrait détouré dans telephone/verrou.webp */
+html:has([data-verrou]) { background: #fff; color-scheme: light; }
+body[data-verrou] { display: flex; flex-direction: column; min-height: 100dvh; padding: 0; background: none; color: #0c0c0e; }
+[data-verrou]::before { background: #fff; }
+[data-verrou] .panneau { position: static; display: block; width: auto; height: auto; margin: auto 0 0; padding: 0; overflow: visible; border: 0; background: none; box-shadow: none; }
+[data-verrou] .tete { display: block; padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem 0; background: none; color: #0c0c0e; }
+[data-verrou] .tete h1 { width: auto; max-width: none; margin: 0; padding-block: .08em; font-size: 2.1rem; font-weight: 500; letter-spacing: -.045em; word-spacing: 0; text-align: center; }
 .marque em { font-style: normal; }
-[data-verrou] .tete h1, .verrou h2 { font-weight: 500; letter-spacing: -.045em; word-spacing: 0; background: linear-gradient(#fff 35%, #b9b9bd); -webkit-background-clip: text; background-clip: text; color: transparent; }
-[data-verrou] .tete h1 { padding-block: .08em; }
 [data-verrou] .tete h1 em, .verrou h2 em { display: inline; margin: 0; padding: 0 .06em 0 0; font: italic 400 1.1em/1 var(--italique); letter-spacing: -.02em; }
-.verrou h2 { padding-bottom: .12em; font-size: 2.15rem; }
-.verrou-aide, .verrou .champ { color: #dcdcdf; }
-.verrou .bouton { font-weight: 500; letter-spacing: -.02em; }
-[data-verrou] .pied { font: italic 400 1.15rem/1.4 var(--italique); letter-spacing: 0; }
-
-/* écran court : tout se resserre pour que le visage reste dégagé */
-@media (max-width: 47.99rem) and (max-height: 50rem), (max-width: 47.99rem) and (min-aspect-ratio: 475/1000) {
-  [data-verrou="mot"]::before { background-position: center -3.1rem; }
-  [data-verrou="mot"] .tete { padding-top: max(1.25rem, env(safe-area-inset-top)); }
-  [data-verrou="mot"] .tete h1 { font-size: clamp(2.4rem, 13vw, 3.6rem); }
-  [data-verrou="mot"] main { padding-top: 0; }
-  [data-verrou="mot"] h2 { margin-bottom: .5rem; font-size: 1.6rem; text-shadow: 0 0 .8rem #000; }
-  [data-verrou="mot"] .verrou-aide { display: none; }
-  [data-verrou="mot"] .champ { padding-block: 0; margin-block: 0; }
-  [data-verrou="mot"] .champ input { min-height: 3rem; }
-  [data-verrou="mot"] .actions { gap: .6rem; margin-top: .9rem; padding-top: 0; }
-  [data-verrou="mot"] .bouton, [data-verrou="mot"] .bouton.plein { min-height: 3rem; }
-  [data-verrou="mot"] .pied { padding-block: .6rem max(.6rem, env(safe-area-inset-bottom)); }
-}
+[data-verrou] main { width: 100%; max-width: 22rem; margin: 0 auto; padding: .5rem 1.5rem 0; color: #0c0c0e; }
+[data-verrou="mot"] main::before { content: ""; display: block; width: 11rem; aspect-ratio: 1; margin: 0 auto; background: url(images/verrou.webp) center bottom / contain no-repeat; -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); }
+[data-verrou] .pied { margin: auto 0 0; padding: 1.5rem 1.5rem max(1.25rem, env(safe-area-inset-bottom)); background: none; color: #55555d; font: italic 400 1rem/1.4 var(--italique); letter-spacing: 0; }
+.verrou { width: 100%; max-width: none; margin: 0; padding: 0; }
+.verrou h2 { margin: 0; padding-bottom: .4em; color: #0c0c0e; font-size: 1.4rem; font-weight: 500; letter-spacing: -.03em; line-height: 1.2; text-align: center; }
+.verrou-aide { margin: .75rem 0 .5rem; color: #55555d; font-size: .9rem; line-height: 1.5; text-align: center; text-wrap: balance; }
+.verrou .etapes { font-size: .9rem; }
+.verrou .etapes a { color: #0c0c0e; }
+.verrou .champ { padding-block: .4rem; color: #0c0c0e; font-size: .9rem; }
+.verrou .champ input { min-height: 2.9rem; border: 1px solid #8a8a92; border-radius: .8rem; background: #fff; color: #0c0c0e; font-size: 1rem; }
+.verrou .champ input:-webkit-autofill { -webkit-text-fill-color: #0c0c0e; caret-color: #0c0c0e; transition: background-color 99999s; }
+.verrou ::placeholder { color: #63636b; }
+.verrou .actions { display: grid; gap: .6rem; margin-top: .6rem; padding-top: 0; }
+.verrou .bouton, .verrou .bouton.plein { width: 100%; min-height: 2.9rem; border: 1px solid #0c0c0e; border-radius: .8rem; background: none; color: #0c0c0e; font-size: .9rem; font-weight: 500; letter-spacing: -.01em; }
+.verrou .bouton:hover { background: #f0f0f3; color: #0c0c0e; }
+.verrou .bouton.plein { background: #0c0c0e; color: #fff; }
+.verrou .bouton.plein:hover { background: #33333a; color: #fff; }
+.verrou :focus-visible { outline: 3px solid #1769e8; outline-offset: 2px; }
+.verrou-erreur { margin: .5rem 0 0; padding: .6rem .9rem; border-radius: .8rem; background: #fdeceb; color: #9c1c12; font-size: .9rem; font-weight: 500; line-height: 1.45; text-align: center; }
+.verrou-erreur:empty { display: none; }
 
 /* entrée : les mots se posent l'un après l'autre, les cartes montent */
 @keyframes poser { from { opacity: 0; transform: translateY(1.1em); } }
@@ -1206,11 +1184,11 @@ h3, .enfant > .annuel-tete h3 { line-height: 1.45; }
 .mission li::before { top: calc(.6rem + .875em - 1.5px); }
 
 /* ouverture animée (voir « ouverture » dans page.mjs) */
-.ouverture { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; overflow: hidden; background: #000; color: #fff; cursor: pointer; }
-.ouverture p { margin: 0; font: 500 clamp(2.6rem, 15vw, 9rem)/1.16 var(--nom); font-stretch: 106%; letter-spacing: -.045em; white-space: nowrap; visibility: hidden; user-select: none; -webkit-user-select: none; }
+.ouverture { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; overflow: hidden; background: #fff; color: #0c0c0e; cursor: pointer; }
+.ouverture p { margin: 0; font: 500 clamp(2.1rem, 11vw, 7rem)/1.16 var(--nom); font-stretch: 106%; letter-spacing: -.045em; white-space: nowrap; visibility: hidden; user-select: none; -webkit-user-select: none; }
 .ouverture span, .ouverture i { display: inline-block; will-change: transform; }
-/* mêmes écritures que le verrou : lettres fines, « DE » en italique, du blanc vers le gris */
-.ouverture span { margin-right: -.045em; padding-right: .045em; background: linear-gradient(#fff 35%, #b9b9bd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* mêmes écritures que le verrou : lettres fines, « DE » en italique, en noir sur blanc */
+.ouverture span { margin-right: -.045em; padding-right: .045em; }
 .ouverture .penche { margin: 0 -.1em; padding: 0 .1em; font: italic 400 1.1em/1.16 var(--italique); letter-spacing: -.02em; }
 /* les cartes de l'accueil montent l'une après l'autre */
 .entree .garde { animation: none; }

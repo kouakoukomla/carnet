@@ -1,7 +1,7 @@
 // Sur le téléphone : la page lit et écrit directement dans le dépôt GitHub privé.
 // La clé GitHub reste sur l'appareil, chiffrée par le mot de passe ; elle n'est en clair qu'en mémoire.
-import * as C from "./calculs.mjs?v=c65dd7704b";
-import { resume } from "./resume.mjs?v=c65dd7704b";
+import * as C from "./calculs.mjs?v=6c78bdb1c8";
+import { resume } from "./resume.mjs?v=6c78bdb1c8";
 
 const PROPRIETAIRE = location.hostname.split(".")[0], DEPOT = "plan-de-vie";
 const API = `https://api.github.com/repos/${PROPRIETAIRE}/${DEPOT}`;
@@ -94,19 +94,19 @@ export function coupure() {
 export async function ouvrir(vue, h) {
   const barre = document.querySelector('meta[name="theme-color"]'), couleur = barre?.content;
   document.body.dataset.verrou = "";
-  if (barre) barre.content = "#000000";
+  if (barre) barre.content = "#ffffff";
   await new Promise((entrer) => {
     const champ = (nom, attributs) => { const e = h("input", { required: true, ...attributs }); return [e, h("label.champ", null, h("span", null, nom), e)]; };
     const ecran = (genre, titre, contenu, bouton, valider, bas) => {
       document.body.dataset.verrou = genre;
       const erreur = h("p.verrou-erreur", { role: "alert" }), b = h("button.bouton.plein", { type: "submit" }, bouton);
-      const f = h("form.verrou", { onsubmit: async (e) => {
+      const f = h("form.verrou", { "aria-label": "Ouvrir votre plan", onsubmit: async (e) => {
         e.preventDefault();
         b.disabled = true;
         erreur.textContent = "";
         try { await valider(); entrer(); } catch (x) { cle = null; erreur.textContent = x.message; }
         b.disabled = false;
-      } }, h("h2", null, titre.slice(0, titre.lastIndexOf(" ") + 1), h("em", null, titre.slice(titre.lastIndexOf(" ") + 1))), contenu, erreur, h("div.actions", null, b, bas));
+      } }, titre ? h("h2", null, titre.slice(0, titre.lastIndexOf(" ") + 1), h("em", null, titre.slice(titre.lastIndexOf(" ") + 1))) : [], contenu, erreur, h("div.actions", null, b, bas));
       vue.replaceChildren(f);
       if (!matchMedia("(pointer: coarse)").matches) f.querySelector("input")?.focus();
     };
@@ -143,7 +143,7 @@ export async function ouvrir(vue, h) {
     };
     const habituelle = () => {
       const [m, cm] = champ("Mot de passe", { type: "password", autocomplete: "current-password" });
-      ecran("mot", "Page verrouillée", [h("p.verrou-aide", null, "Tapez votre mot de passe pour ouvrir votre plan."), compte(), cm], "Ouvrir", async () => {
+      ecran("mot", "", [h("p.verrou-aide", null, "Tapez votre mot de passe pour ouvrir votre plan."), compte(), cm], "Ouvrir", async () => {
         try { cle = await rouvrir(m.value); } catch { throw new Error("Mot de passe incorrect."); }
       }, h("button.bouton", { type: "button", onclick: premiere }, "Mettre une nouvelle clé"));
     };

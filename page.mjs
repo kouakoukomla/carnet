@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=c65dd7704b";
-import * as L from "./liaison.mjs?v=c65dd7704b"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=6c78bdb1c8";
+import * as L from "./liaison.mjs?v=6c78bdb1c8"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
