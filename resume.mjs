@@ -1,5 +1,5 @@
 // Fabrique README.md : le résumé du plan, lisible sur github.com (téléphone compris) une fois connecté.
-import * as C from "./calculs.mjs?v=52103aea54";
+import * as C from "./calculs.mjs?v=b20ff5d0cf";
 
 const uneLigne = (t) => t.replace(/\s+/g, " ").trim();
 
@@ -26,7 +26,7 @@ export function resume(donnees, maintenant = new Date()) {
   if (donnees.famille) {
     const f = donnees.famille, lignes = (v) => (Array.isArray(v) ? v : String(v ?? "").split("\n")).filter((x) => x.trim());
     const rubrique = (titre, l2) => l2.length && l.push("", `### ${titre}`, "", ...l2.map((x) => `- ${uneLigne(x)}`));
-    l.push("", "## Plan familial");
+    l.push("", `## Famille ${f.nom ?? ""}`.trim());
     rubrique("Vision de notre famille", lignes(f.vision));
     rubrique("Vision du couple", lignes(f.couple));
     rubrique("Mission", lignes(f.engagements));
@@ -37,6 +37,13 @@ export function resume(donnees, maintenant = new Date()) {
       l.push("", `### ${e.nom}${e.age ? ` (${e.age})` : ""}`, "");
       for (const p of C.pointsDe(e)) case_(p.fait, [p.titre || "Autre point", ...lignes(p.actions)].join(" / "));
     }
+  }
+
+  if (donnees.entreprise) {
+    const e = donnees.entreprise, lignes = (v) => String(v ?? "").split("\n").filter((x) => x.trim());
+    l.push("", `## Entreprise ${e.nom ?? ""}`.trim());
+    const rubriques = [["Vision", e.vision], ["Mission", e.mission], ...Object.entries(e.objectifs ?? {}).flatMap(([a, o]) => [["Court terme", o.ct], ["Moyen terme", o.mt], ["Long terme", o.lt]].map(([nom, v]) => [`Objectifs ${a}, ${nom.toLowerCase()}`, v]))];
+    for (const [titre, v] of rubriques) if (lignes(v).length) l.push("", `### ${titre}`, "", ...lignes(v).map((x) => `- ${uneLigne(x)}`));
   }
 
   l.push("", "## Mes déclarations");

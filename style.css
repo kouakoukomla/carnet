@@ -708,3 +708,10 @@ ol.comptes { display: block; padding: .5rem; }
 .vers-bilan { padding-top: 1rem; }
 .vers-bilan a { display: inline-flex; align-items: center; gap: .6rem; font-weight: 600; }
 @media (max-width: 47.5rem) { .resultats li { grid-template-columns: 1fr; } .resultat { justify-content: space-between; } }
+
+/* trois volets : côte à côte sur téléphone, l'un sous l'autre sur grand écran */
+.volets { grid-template-columns: repeat(3, 1fr); }
+.volets a { display: grid; place-items: center; }
+.entreprise .logo { display: block; width: min(13rem, 55vw); height: auto; margin: 0 auto 1.25rem; border-radius: var(--courbe-carte); }
+@media (max-width: 63.99rem) { .volets a { padding: .45rem .35rem; font-size: .9rem; line-height: 1.2; white-space: normal; } }
+@media (min-width: 64rem) { .volets { grid-template-columns: 1fr; border-radius: 1.4rem; } .volets a { justify-items: start; padding-inline: 1rem; } }

@@ -320,7 +320,7 @@ export function pointsDe(enfant) {
 // ---------- modifications ----------
 // Une modification = un chemin dans les données et une valeur (null efface).
 // Deux pages ouvertes ne s'écrasent donc pas : chacune n'envoie que ce qu'elle change.
-const RUBRIQUES = new Set(["objectifs", "coches", "comptes", "priorites", "eloge", "bilans", "visions", "personnelle", "smart", "taches", "freins", "suivi", "annuels", "famille"]);
+const RUBRIQUES = new Set(["objectifs", "coches", "comptes", "priorites", "eloge", "bilans", "visions", "personnelle", "smart", "taches", "freins", "suivi", "annuels", "famille", "entreprise"]);
 const INTERDITS = new Set(["__proto__", "prototype", "constructor"]);
 const CLE = /^[\p{L}\p{N}_-]{1,60}$/u;
 

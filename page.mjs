@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=52103aea54";
-import * as L from "./liaison.mjs?v=52103aea54"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=b20ff5d0cf";
+import * as L from "./liaison.mjs?v=b20ff5d0cf"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -748,7 +748,7 @@ function vuePriorites() {
   ];
 }
 
-// ---------- Plan familial : une seule page, dans l'ordre du document ----------
+// ---------- Famille : une seule page, dans l'ordre du document ----------
 function ficheDEnfant({ id, nom, age }) {
   const enfant = () => ({ id, ...donnees.famille.enfants[id] }), base = ["famille", "enfants", id], points = C.pointsDe(enfant());
   const pris = new Set(points.map((p) => p.cle)), reste = C.POINTS_ENFANT.map(([groupe, l]) => [groupe, l.filter(([c]) => !pris.has(`p_${c}`))]).filter(([, l]) => l.length);
@@ -886,7 +886,7 @@ function accueilFamille() {
     cible.tabIndex = -1;
     cible.focus({ preventScroll: true });
   } }, h("span.rond", null, icone(nom)), texte);
-  return h("section.accueil", { "aria-label": donnees.famille?.titre || "Plan familial" },
+  return h("section.accueil", { "aria-label": donnees.famille?.titre || nomDuVolet("famille") },
     donnees.famille?.titre ? h("h2.titre-plan", null, donnees.famille.titre) : "",
     points.length > 0 && [h("p.accueil-chiffre", null, faits, h("span", null, ` sur ${points.length}`)),
       h("p", null, points.length > 1 ? "points revus pour les enfants" : "point revu pour les enfants")],
@@ -925,8 +925,30 @@ function vueFamille() {
   );
 }
 
+// ---------- Entreprise ----------
+// Les noms et le logo viennent des données : la page en ligne, publique, ne les contient pas.
+const nomDuVolet = (cle) => [cle === "famille" ? "Famille" : "Entreprise", donnees[cle]?.nom].filter(Boolean).join(" ");
+const TERMES = [["ct", "Court terme", "drapeau"], ["mt", "Moyen terme", "cible"], ["lt", "Long terme", "etoile"]];
+function vueEntreprise() {
+  const e = donnees.entreprise ?? {};
+  // En décembre, l'année suivante s'ajoute pour la préparer.
+  const derniere = Math.max(2027, +jour.slice(0, 4) + (jour.slice(5, 7) === "12" ? 1 : 0));
+  const liste = Array.from({ length: derniere - 2027 + 1 }, (_, i) => String(2027 + i));
+  const a = (annees.entreprise ??= String(Math.max(2027, +jour.slice(0, 4))));
+  return h("div.famille.entreprise", null,
+    h("section.accueil", { "aria-label": nomDuVolet("entreprise") },
+      e.logo && h("img.logo", { src: e.logo, width: 400, height: 400, alt: `Logo ${e.nom ?? ""}`.trim() }),
+      h("h2.titre-plan", null, nomDuVolet("entreprise"))),
+    partie("vision-entreprise", "Vision et mission", {}, h("div.plans.visions", null,
+      bloc(["entreprise", "vision"], { titre: avecIcone("oeil", "Vision"), nom: "Vision de l’entreprise", liste: false }),
+      bloc(["entreprise", "mission"], { titre: avecIcone("cible", "Mission"), nom: "Mission de l’entreprise", liste: false }))),
+    partie("objectifs-entreprise", `Objectifs ${a}`, { nav: liste.length > 1 && choisirAnnee("entreprise", liste, (x) => Object.values(e.objectifs?.[x] ?? {}).some(Boolean)) },
+      h("div.plans.domaines", null, TERMES.map(([cle, nom, dessin]) =>
+        bloc(["entreprise", "objectifs", a, cle], { titre: avecIcone(dessin, nom), nom: `Objectifs ${a}, ${nom.toLowerCase()}`, indice: "Mes objectifs", classe: "carte" })))));
+}
+
 // ---------- affichage ----------
-const VUES = { plus: vuePlus, famille: vueFamille, rapport: vueFamille, "objectifs-famille": vueFamille, declarations: vueDeclarations, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
+const VUES = { plus: vuePlus, famille: vueFamille, entreprise: vueEntreprise, rapport: vueFamille, "objectifs-famille": vueFamille, declarations: vueDeclarations, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
 function afficher() {
   viderSaisies();
   const [demande, detail] = location.hash.slice(1).split("/");
@@ -934,11 +956,12 @@ function afficher() {
   const cle = document.activeElement?.dataset?.cle, y = scrollY;
   vivants = [];
   $("#vue").replaceChildren(...[VUES[nom](detail)].flat());
-  const famille = VUES[nom] === vueFamille;
+  const volet = { famille: "#famille", rapport: "#famille", "objectifs-famille": "#famille", entreprise: "#entreprise" }[nom] ?? "#declarations";
   $("#avatar").textContent = (donnees.prenom ?? "").slice(0, 1).toUpperCase();
   const actif = { compte: "comptes", rapport: "famille", "objectifs-famille": "famille" }[nom] ?? nom;
   for (const a of $("#volets").children) {
-    if ((a.hash === "#famille") === famille) a.setAttribute("aria-current", "true");
+    if (a.hash !== "#declarations") a.textContent = nomDuVolet(a.hash.slice(1));
+    if (a.hash === volet) a.setAttribute("aria-current", "true");
     else a.removeAttribute("aria-current");
   }
   for (const a of $("#menu").children) {
