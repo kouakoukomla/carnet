@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=c4c9cbfb77";
-import * as L from "./liaison.mjs?v=c4c9cbfb77"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=7f1ee4a78b";
+import * as L from "./liaison.mjs?v=7f1ee4a78b"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -25,7 +25,6 @@ const TRACES = {
   crayon: "M4 20l1.2-4.6L16.4 4.2l3.4 3.4L8.6 18.8zM13.8 6.8l3.4 3.4",
   gauche: "M15 5l-7 7 7 7",
   droite: "M9 5l7 7-7 7",
-  sortie: "M7 17L17 7M8.500 7H17v8.500",
   plus: "M12 5v14M5 12h14",
   moins: "M5 12h14",
   croix: "M6 6l12 12M18 6L6 18",
@@ -198,23 +197,34 @@ function vueDeclarations() {
       declarations(cle)))),
     boutonAjouter()];
 }
-// La page de garde : portrait dans une bulle, nom, verset, comptes et grands liens.
-const BULLES = { spirituel: "foi", conjugal: "coeur", finances: "argent", intellectuel: "livre", parental: "enfant" };
+// La page de garde : carte au portrait, objectifs, comptes, raccourcis, verset.
+const SIGNES = { spirituel: "foi", conjugal: "coeur", finances: "argent", intellectuel: "livre" };
 function accueil() {
-  const contenu = (nom, titre, aide) => [h("span.carreau", null, icone(nom)), h("span.texte", null, h("strong", null, titre), h("small", null, aide)), icone("sortie")];
-  const verre = (cle, ...reste) => h("li", null, h("a.verre", { href: `#${cle}` }, ...contenu(...reste)));
+  const annee = jour.slice(0, 4), bilan = C.bilanDeLAnnee(donnees, annee, jour);
+  const nombre = comptesTries().reduce((n, [cle]) => n + declarationsDe(cle).length, 0);
+  const tuile = (cle, nom, titre) => h("a.garde-tuile", { href: `#${cle}` }, h("span.carreau", null, icone(nom)), h("strong", null, titre));
   return h("section.garde", { "aria-label": "Page de garde" },
-    h("p.garde-annee", null, `Plan de vie · ${new Date().getFullYear()}`),
-    donnees.portrait && h("div.prisme", null, h("span.bulle-photo", null, h("img", { src: donnees.portrait, width: 480, height: 480, alt: "" }))),
-    h("h2.garde-nom", null, accentuer([donnees.prenom, donnees.famille?.nom].filter(Boolean).join(" ") || "Plan de vie")),
-    h("p.garde-verset", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse. ", h("cite", null, "Psaume 90:12")),
-    h("ul.garde-comptes", null, Object.entries(BULLES).filter(([cle]) => donnees.comptes[cle]).map(([cle, nom]) =>
-      h("li", null, h("a", { href: `#compte/${cle}`, "aria-label": donnees.comptes[cle].titre, title: donnees.comptes[cle].titre }, icone(nom))))),
-    h("ul.garde-liens", null,
-      h("li", null, h("button.verre", { type: "button", "data-cle": "raccourci/ajouter", onclick: () => ouvrirFiche(null) }, ...contenu("plus", "Ajouter une déclaration", "Une phrase, un compte, et c’est noté"))),
-      verre("objectifs", "cible", "Mes objectifs", "Où j’en suis cette année"),
-      verre("comptes", "comptes", "Mes 9 comptes", "De là où je suis à là où je veux être"),
-      SUITE.map((ligne) => verre(...ligne))));
+    h("div.garde-carte", null,
+      donnees.portrait && h("img", { src: donnees.portrait, width: 480, height: 480, alt: "" }),
+      h("p", null, "Plan de vie"),
+      h("h2.garde-nom", null, accentuer([donnees.prenom, donnees.famille?.nom].filter(Boolean).join(" ") || "Plan de vie")),
+      h("p.garde-nombre", null, h("strong", null, String(nombre)), nombre > 1 ? " déclarations" : " déclaration"),
+      h("p.garde-bas", null, `${comptesTries().length} comptes`)),
+    h("a.garde-demi", { href: "#objectifs" }, h("strong", null, `Objectifs ${annee}`),
+      h("small", null, bilan.total ? `${pluriel(bilan.atteints, "atteint")} sur ${bilan.total}` : "À écrire"),
+      h("span.pastilles", { "aria-hidden": "true" }, Object.entries(bilan.statuts).filter(([, n]) => n).map(([s, n]) => {
+        const e = h("span", { "data-statut": s });
+        e.style.flexGrow = n;
+        return e;
+      }))),
+    h("a.garde-demi", { href: "#comptes" }, h("strong", null, "Mes comptes"), h("small", null, "Où j’en suis"),
+      h("span.signes", { "aria-hidden": "true" }, Object.entries(SIGNES).filter(([cle]) => donnees.comptes[cle]).map(([, nom]) => h("span", null, icone(nom))))),
+    h("div.garde-rang", null,
+      h("div.garde-carres", null,
+        h("a", { href: "#priorites", "aria-label": "Priorités et éloge", title: "Priorités et éloge" }, icone("etoile")),
+        h("button", { type: "button", "data-cle": "raccourci/ajouter", "aria-label": "Ajouter une déclaration", title: "Ajouter une déclaration", onclick: () => ouvrirFiche(null) }, icone("plus"))),
+      tuile("vision", "oeil", "Ma vision"), tuile("bilans", "bilan", "Bilans")),
+    h("blockquote.garde-verset", null, h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12")));
 }
 // Sur petit écran, « Plus » mène aux parties qui n'ont pas leur place dans la barre du bas.
 const SUITE = [["vision", "oeil", "Ma vision", "Vision personnelle, objectifs SMART, tâches, freins"], ["bilans", "bilan", "Bilans", "Mes objectifs de l’année en chiffres, réussites, défis, leçons"], ["priorites", "etoile", "Priorités et éloge", "Ce qui compte le plus pour moi"]];
@@ -432,7 +442,7 @@ function verdict(annee) {
     boite.replaceChildren(
       h("ul.scores", null, montres.map(([s, n]) => h("li", null, h("strong", null, String(n)), etiquette(s, s === "atteint" && n > 1 ? "Atteints" : s === "rate" && n > 1 ? "Non atteints" : C.STATUTS[s])))),
       h("p", null, phrase),
-      annee === present && b.finis > 0 && b.atteints < b.total ? h("p.aide", null, "Sur chaque barre, le petit trait noir montre où vous devriez être.") : "");
+      annee === present && b.finis > 0 && b.atteints < b.total ? h("p.aide", null, "Sur chaque barre, le petit trait blanc montre où vous devriez être.") : "");
   });
   return boite;
 }
@@ -984,7 +994,7 @@ function afficher() {
   $("#vue").classList.toggle("entree", adresseVue !== location.hash);
   adresseVue = location.hash;
   const volet = { famille: "#famille", rapport: "#famille", "objectifs-famille": "#famille", entreprise: "#entreprise" }[nom] ?? "#declarations";
-  $("#avatar").textContent = (donnees.prenom ?? "").slice(0, 1).toUpperCase();
+  $("#avatar").replaceChildren(donnees.portrait ? h("img", { src: donnees.portrait, alt: "" }) : (donnees.prenom ?? "").slice(0, 1).toUpperCase());
   const actif = { compte: "comptes", rapport: "famille", "objectifs-famille": "famille" }[nom] ?? nom;
   for (const a of $("#volets").children) {
     if (a.hash !== "#declarations") a.textContent = nomDuVolet(a.hash.slice(1));

@@ -1,7 +1,7 @@
 // Sur le téléphone : la page lit et écrit directement dans le dépôt GitHub privé.
 // La clé GitHub reste sur l'appareil, chiffrée par le mot de passe ; elle n'est en clair qu'en mémoire.
-import * as C from "./calculs.mjs?v=c4c9cbfb77";
-import { resume } from "./resume.mjs?v=c4c9cbfb77";
+import * as C from "./calculs.mjs?v=7f1ee4a78b";
+import { resume } from "./resume.mjs?v=7f1ee4a78b";
 
 const PROPRIETAIRE = location.hostname.split(".")[0], DEPOT = "plan-de-vie";
 const API = `https://api.github.com/repos/${PROPRIETAIRE}/${DEPOT}`;
