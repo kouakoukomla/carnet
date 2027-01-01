@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=677df0542d";
-import * as L from "./liaison.mjs?v=677df0542d"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=6734b12591";
+import * as L from "./liaison.mjs?v=6734b12591"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -216,7 +216,7 @@ const nomComplet = () => [donnees.prenom, donnees.famille?.nom].filter(Boolean).
 // L'écran d'accueil : une affiche blanche avec le titre, les icônes et le verset.
 function vueAccueil() {
   return h("div.affiche", null,
-    h("h2.affiche-titre", null, h("strong", null, "Plan de vie"), " ", h("span", null, nomComplet()), " ", h("b", null, `En ${jour.slice(0, 4)}`)),
+    h("h2.affiche-titre", null, h("strong", null, "Plan de vie"), " ", h("span", null, nomComplet())),
     icones([["plan", "boussole", "Plan de vie"], ["famille", "famille", nomDuVolet("famille")], ["entreprise", "mallette", nomDuVolet("entreprise")], ["finances", "argent", "Gestion des finances"], ["meditation", "bible", "Méditation journalière de la Bible"]]),
     h("blockquote.verset-accueil", null, h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12")));
 }
