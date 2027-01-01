@@ -1091,6 +1091,9 @@ html:has([data-vue="accueil"]) { background: #fff; }
 .nuit .icones a:last-child { flex-direction: row; align-items: center; justify-content: flex-start; grid-column: 1 / -1; min-height: 0; }
 .nuit .icones a:last-child strong { align-items: center; min-height: 0; }
 @media (prefers-reduced-motion: reduce) { .nuit .icones a { transition: none; } .nuit .icones a:active { transform: none; } }
+.nuit .verset-accueil { max-width: 34rem; margin: .5rem auto 0; padding: 0 1rem; border: 0; background: none; color: #0c0c0e; text-align: center; }
+.nuit .verset-accueil p { margin: 0; padding: 0; color: inherit; font-size: 1.1rem; line-height: 1.6; text-wrap: balance; }
+.nuit .verset-accueil cite { display: block; padding-top: .5rem; color: #55555d; font-size: .95rem; font-style: normal; }
 @media (min-width: 48rem) { .nuit .icones { grid-template-columns: repeat(5, minmax(0, 1fr)); padding-top: 1.75rem; } .nuit .icones a:last-child { flex-direction: column; align-items: flex-start; justify-content: space-between; grid-column: auto; min-height: 8.4rem; } .nuit .icones strong, .nuit .icones a:last-child strong { align-items: flex-start; min-height: 3.75em; } }
 
 /* page verrouillée (téléphone) : blanche, écrits noirs, petit portrait détouré dans telephone/verrou.webp */

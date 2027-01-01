@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=1035c8b3c4";
-import * as L from "./liaison.mjs?v=1035c8b3c4"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=73137dbd63";
+import * as L from "./liaison.mjs?v=73137dbd63"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -203,9 +203,10 @@ function vueDeclarations() {
 // L'écran d'accueil et la page « Plan de vie » ne montrent que des icônes : rien du contenu avant de l'ouvrir.
 const icones = (liste) => h("nav.icones", { "aria-label": "Ouvrir" }, liste.map(([cle, nom, titre]) => h("a", { href: `#${cle}` }, h("span.carreau", null, icone(nom)), h("strong", null, titre))));
 const nomComplet = () => [donnees.prenom, donnees.famille?.nom].filter(Boolean).join(" ") || "Plan de vie";
-// L'écran d'accueil : seulement les icônes, sur fond blanc.
+// L'écran d'accueil : les icônes et le verset, sur fond blanc.
 function vueAccueil() {
-  return h("div.nuit", null, icones([["plan", "boussole", "Plan de vie"], ["famille", "famille", nomDuVolet("famille")], ["entreprise", "mallette", nomDuVolet("entreprise")], ["finances", "argent", "Gestion des finances"], ["meditation", "bible", "Méditation journalière de la Bible"]]));
+  return h("div.nuit", null, icones([["plan", "boussole", "Plan de vie"], ["famille", "famille", nomDuVolet("famille")], ["entreprise", "mallette", nomDuVolet("entreprise")], ["finances", "argent", "Gestion des finances"], ["meditation", "bible", "Méditation journalière de la Bible"]]),
+    h("blockquote.verset-accueil", null, h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12")));
 }
 function vuePlan() {
   return h("section.garde", { "aria-label": "Plan de vie" },
