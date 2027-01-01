@@ -916,11 +916,11 @@ main > .ajouter { display: flex; width: max-content; margin-top: 1rem; }
   .lisible tr { margin-top: var(--jour-entre); border-radius: var(--courbe-carte); background: #f2f2f4; }
 }
 
-/* page verrouillée (téléphone) : noire à lueur rose, dessin dans telephone/verrou.svg */
-html:has([data-verrou]) { background: #050204; color-scheme: dark; }
+/* page verrouillée (téléphone) : noire, écrits blancs, dessin dans telephone/verrou.svg */
+html:has([data-verrou]) { background: #000; color-scheme: dark; }
 body[data-verrou] { display: flex; flex-direction: column; min-height: 100dvh; padding: 0; background: none; color: #fff; }
 [data-verrou]::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url(images/verrou.webp) right center / cover no-repeat; }
-[data-verrou="cle"]::before { background: linear-gradient(rgb(5 2 4 / .74), rgb(5 2 4 / .74)), url(images/verrou.webp) right center / cover no-repeat; }
+[data-verrou="cle"]::before { background: linear-gradient(rgb(0 0 0 / .74), rgb(0 0 0 / .74)), url(images/verrou.webp) right center / cover no-repeat; }
 [data-verrou] .panneau { position: static; display: block; width: auto; height: auto; padding: 0; border: 0; background: none; }
 [data-verrou] .tete { display: block; padding: max(3.5rem, 9dvh) 1.5rem 0; background: none; }
 [data-verrou] .tete h1 { width: auto; max-width: none; margin: 0; }
@@ -933,15 +933,15 @@ body[data-verrou] { display: flex; flex-direction: column; min-height: 100dvh; p
 .verrou-aide { margin: .6rem 0 1.5rem; font-size: 1.05rem; line-height: 1.5; text-align: center; text-wrap: balance; }
 .verrou .champ input { min-height: 3.4rem; border: 1px solid rgb(255 255 255 / .55); border-radius: .8rem; background: rgb(0 0 0 / .5); color: #fff; }
 .verrou .champ input:-webkit-autofill { -webkit-text-fill-color: #fff; caret-color: #fff; transition: background-color 99999s; }
-.verrou ::placeholder { color: #c9bcc2; }
+.verrou ::placeholder { color: #c4c4c4; }
 .verrou .etapes a { color: #fff; }
 .verrou .actions { display: grid; gap: .8rem; }
 .verrou .bouton { width: 100%; min-height: 3.5rem; border: 1px solid #fff; border-radius: .8rem; background: none; color: #fff; }
 .verrou .bouton:hover { background: rgb(255 255 255 / .14); color: #fff; }
-.verrou .bouton.plein { background: #fff; color: #0c0c0e; }
-.verrou .bouton.plein:hover { background: #f1e6ea; color: #0c0c0e; }
+.verrou .bouton.plein { border-color: #3a3a3a; background: #3a3a3a; color: #fff; }
+.verrou .bouton.plein:hover { background: #505050; color: #fff; }
 .verrou :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.verrou-erreur { margin: .75rem 0 0; padding: .6rem .9rem; border-radius: .8rem; background: rgb(0 0 0 / .72); color: #ffb9cd; font-weight: 500; line-height: 1.45; text-align: center; }
+.verrou-erreur { margin: .75rem 0 0; padding: .6rem .9rem; border-radius: .8rem; background: rgb(0 0 0 / .72); color: #fff; font-weight: 500; line-height: 1.45; text-align: center; }
 @media (min-width: 48rem) { [data-verrou]::before { left: auto; width: calc(100vh * .462); background-size: cover; -webkit-mask: linear-gradient(90deg, transparent, #000 45%); mask: linear-gradient(90deg, transparent, #000 45%); } }
 
 /* entrée : les mots se posent l'un après l'autre, les cartes montent */
