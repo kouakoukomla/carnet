@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=581b3bf8e6";
-import * as L from "./liaison.mjs?v=581b3bf8e6"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=6e1ea8ae2c";
+import * as L from "./liaison.mjs?v=6e1ea8ae2c"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -205,11 +205,14 @@ function accueil() {
   const tuile = (cle, nom, titre) => h("a.garde-tuile", { href: `#${cle}` }, h("span.carreau", null, icone(nom)), h("strong", null, titre));
   return h("section.garde", { "aria-label": "Page de garde" },
     h("div.garde-carte", null,
-      donnees.portrait && h("img", { src: donnees.portrait, width: 480, height: 480, alt: "" }),
-      h("p", null, "Plan de vie"),
-      h("h2.garde-nom", null, accentuer([donnees.prenom, donnees.famille?.nom].filter(Boolean).join(" ") || "Plan de vie")),
-      h("p.garde-nombre", null, h("strong", null, String(nombre)), nombre > 1 ? " déclarations" : " déclaration"),
-      h("p.garde-bas", null, `${comptesTries().length} comptes`)),
+      h("div.garde-tete", null, h("span.carreau", null, icone("livre")),
+        h("div", null, h("h2.garde-nom", null, accentuer([donnees.prenom, donnees.famille?.nom].filter(Boolean).join(" ") || "Plan de vie")), h("p", null, "Plan de vie"))),
+      h("div.garde-photo", null,
+        donnees.portrait && h("img", { src: donnees.portrait, width: 520, height: 520, alt: "" }),
+        h("div.garde-ronds", null,
+          h("a.rond-blanc", { href: "#priorites", "aria-label": "Priorités et éloge", title: "Priorités et éloge" }, icone("etoile")),
+          h("button.rond-blanc", { type: "button", "data-cle": "raccourci/ajouter", "aria-label": "Ajouter une déclaration", title: "Ajouter une déclaration", onclick: () => ouvrirFiche(null) }, icone("plus"))),
+        h("div.garde-bas", null, icone("livre"), h("p", null, h("strong", null, pluriel(nombre, "déclaration")), h("small", null, pluriel(comptesTries().length, "compte")))))),
     h("a.garde-demi", { href: "#objectifs" }, h("strong", null, `Objectifs ${annee}`),
       h("small", null, bilan.total ? `${pluriel(bilan.atteints, "atteint")} sur ${bilan.total}` : "À écrire"),
       h("span.pastilles", { "aria-hidden": "true" }, Object.entries(bilan.statuts).filter(([, n]) => n).map(([s, n]) => {
@@ -220,9 +223,6 @@ function accueil() {
     h("a.garde-demi", { href: "#comptes" }, h("strong", null, "Mes comptes"), h("small", null, "Où j’en suis"),
       h("span.signes", { "aria-hidden": "true" }, Object.entries(SIGNES).filter(([cle]) => donnees.comptes[cle]).map(([, nom]) => h("span", null, icone(nom))))),
     h("div.garde-rang", null,
-      h("div.garde-carres", null,
-        h("a", { href: "#priorites", "aria-label": "Priorités et éloge", title: "Priorités et éloge" }, icone("etoile")),
-        h("button", { type: "button", "data-cle": "raccourci/ajouter", "aria-label": "Ajouter une déclaration", title: "Ajouter une déclaration", onclick: () => ouvrirFiche(null) }, icone("plus"))),
       tuile("vision", "oeil", "Ma vision"), tuile("bilans", "bilan", "Bilans")),
     h("blockquote.garde-verset", null, h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12")));
 }
