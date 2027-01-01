@@ -937,3 +937,19 @@ main > .ajouter { display: flex; width: max-content; margin-top: 1rem; }
   .famille .raccourci { font-size: .78rem; }
   .menu a { letter-spacing: -.035em; }
 }
+
+/* de l'air entre les lignes et entre les phrases */
+body, textarea { line-height: 1.75; }
+h3, .enfant > .annuel-tete h3, .garde-demi strong, .garde-tuile strong { line-height: 1.45; }
+.visions .lecture, .citations p { line-height: 1.65; }
+.questions small { line-height: 1.6; }
+.garde-verset p { line-height: 1.7; }
+.titre-plan, .accueil .titre-plan, .partie-tete h2 { line-height: 1.22; }
+.rangs li { padding-block: .5rem; line-height: 1.35; }
+.bloc li { padding-block: .45rem; }
+.mission li { padding-block: .6rem; }
+.declarations li { padding-block: 1rem; }
+.par-compte li { padding-block: .8rem; }
+.etapes li { padding-block: .4rem; }
+.bloc li::before { top: calc(.45rem + .875em - 1.5px); }
+.mission li::before { top: calc(.6rem + .875em - 1.5px); }
