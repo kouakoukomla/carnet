@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=7125ec4ccd";
-import * as L from "./liaison.mjs?v=7125ec4ccd"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=c6cfdaef33";
+import * as L from "./liaison.mjs?v=c6cfdaef33"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -213,7 +213,7 @@ function vueDeclarations() {
 // L'écran d'accueil et la page « Plan de vie » ne montrent que des icônes : rien du contenu avant de l'ouvrir.
 const icones = (liste) => h("nav.icones", { "aria-label": "Ouvrir" }, liste.map(([cle, nom, titre]) => h("a", { href: `#${cle}` }, h("span.carreau", null, icone(nom)), h("strong", null, titre))));
 const nomComplet = () => [donnees.prenom, donnees.famille?.nom].filter(Boolean).join(" ") || "Plan de vie";
-// L'écran d'accueil : une affiche sombre avec le titre, les icônes et le verset.
+// L'écran d'accueil : une affiche blanche avec le titre, les icônes et le verset.
 function vueAccueil() {
   return h("div.affiche", null,
     h("h2.affiche-titre", null, h("strong", null, "Plan de vie"), " ", h("span", null, nomComplet()), " ", h("b", null, `En ${jour.slice(0, 4)}`)),
@@ -1181,9 +1181,9 @@ function afficher() {
   // L'entrée animée ne joue qu'en changeant de page, jamais après une simple modification.
   $("#vue").classList.toggle("entree", adresseVue !== location.hash);
   adresseVue = location.hash;
-  document.body.dataset.vue = nom; // l'accueil a son propre fond, sombre
+  document.body.dataset.vue = nom; // l'accueil a son propre fond, blanc
   const barre = $('meta[name="theme-color"]');
-  if (barre) barre.content = nom === "accueil" ? "#8f2323" : "#f5f0fd";
+  if (barre) barre.content = nom === "accueil" ? "#ffffff" : "#f5f0fd";
   // La rubrique ouverte : elle seule est à l'écran, avec le retour vers les icônes.
   const rubrique = { accueil: "accueil", famille: "famille", rapport: "famille", "objectifs-famille": "famille", entreprise: "entreprise", finances: "finances", meditation: "meditation" }[nom] ?? "plan", dedans = rubrique === "plan" && nom !== "plan";
   $("#chemin").hidden = nom === "accueil";
