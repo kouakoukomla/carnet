@@ -1,5 +1,5 @@
-import * as C from "./calculs.mjs?v=231bafd1b4";
-import * as L from "./liaison.mjs?v=231bafd1b4"; // vers le PC, ou vers GitHub sur le téléphone
+import * as C from "./calculs.mjs?v=e8566af681";
+import * as L from "./liaison.mjs?v=e8566af681"; // vers le PC, ou vers GitHub sur le téléphone
 
 // ---------- petits outils ----------
 const $ = (s, ici = document) => ici.querySelector(s);
@@ -162,10 +162,14 @@ const boutonModifier = (id) =>
 const declarations = (cle) => h("ul.declarations", null, declarationsDe(cle).map((o) => h("li", null, h("span.texte", null, o.texte), boutonModifier(o.id))));
 
 // Titre de partie : le gros trait se remplit à mesure que les cases sont cochées.
-// Le dernier mot d'un grand titre passe en italique.
+// Les mots d'un grand titre arrivent l'un après l'autre (voir « entree » dans style.css).
 function accentuer(titre) {
-  const i = typeof titre === "string" ? titre.trimEnd().lastIndexOf(" ") : -1;
-  return i < 0 ? titre : [titre.slice(0, i + 1), h("em", null, titre.slice(i + 1))];
+  if (typeof titre !== "string") return titre;
+  return titre.split(" ").flatMap((mot, i) => {
+    const e = h("span.mot", null, mot);
+    e.style.setProperty("--rang", i);
+    return i ? [" ", e] : [e];
+  });
 }
 function partie(nom, titre, { compter, dire, nav, aide }, ...contenu) {
   const trait = h("div.trait");
@@ -194,12 +198,12 @@ function vueDeclarations() {
 }
 // Le titre, le verset et les raccourcis.
 function accueil() {
-  const rond = (nom, texte, action) => h(typeof action === "string" ? "a.raccourci" : "button.raccourci", typeof action === "string" ? { href: action } : { type: "button", "data-cle": "raccourci/ajouter", onclick: action }, h("span.rond", null, icone(nom)), texte);
+  const rond = (nom, texte, vers) => h("a.raccourci", { href: vers }, h("span.rond", null, icone(nom)), texte);
   return h("section.accueil", { "aria-label": "Mes déclarations" },
     h("h2.titre-plan", null, accentuer("Mes déclarations")),
-    h("blockquote.verset", null, h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12")),
+    h("blockquote.verset.affiche", null, donnees.portrait && h("img", { src: donnees.portrait, alt: "" }), h("p", null, "Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."), h("cite", null, "Psaume 90:12"),
+      h("button.lancer", { type: "button", "data-cle": "raccourci/ajouter", onclick: () => ouvrirFiche(null) }, h("span", null, icone("plus")), "Ajouter une déclaration")),
     h("div.raccourcis", null,
-      rond("plus", "Ajouter", () => ouvrirFiche(null)),
       rond("oeil", "Vision", "#vision"), rond("bilan", "Bilans", "#bilans"), rond("etoile", "Priorités", "#priorites")));
 }
 // Sur petit écran, « Plus » mène aux parties qui n'ont pas leur place dans la barre du bas.
@@ -883,8 +887,12 @@ const avecIcone = (nom, titre) => [h("span.rond", null, icone(nom)), titre];
 // Haut de la page : ce qui est fait pour les enfants, et les raccourcis vers le bas de la page.
 function accueilFamille() {
   const points = C.enfants(donnees).flatMap((e) => C.pointsDe({ id: e.id, ...donnees.famille.enfants[e.id] }).map((p) => ["famille", "enfants", e.id, p.cle, "fait"]));
-  const faits = h("strong");
-  vivant(() => { faits.textContent = String(points.filter(lire).length); });
+  const faits = h("strong"), anneau = h("div.anneau", null, faits);
+  vivant(() => {
+    const n = points.filter(lire).length;
+    faits.textContent = String(n).padStart(2, "0");
+    anneau.style.setProperty("--part", points.length ? n / points.length : 0);
+  });
   const rond = (nom, texte, vers) => h("button.raccourci", { type: "button", "data-cle": `raccourci/${vers}`, onclick: () => {
     const cible = $(`#partie-${vers}`);
     cible.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -893,8 +901,8 @@ function accueilFamille() {
   } }, h("span.rond", null, icone(nom)), texte);
   return h("section.accueil", { "aria-label": donnees.famille?.titre || nomDuVolet("famille") },
     donnees.famille?.titre ? h("h2.titre-plan", null, accentuer(donnees.famille.titre)) : "",
-    points.length > 0 && [h("p.accueil-chiffre", null, faits, h("span", null, ` sur ${points.length}`)),
-      h("p", null, points.length > 1 ? "points revus pour les enfants" : "point revu pour les enfants")],
+    points.length > 0 && h("div.tour", null, anneau,
+      h("p", null, `sur ${points.length} ${points.length > 1 ? "points revus" : "point revu"} pour les enfants`)),
     h("div.raccourcis", null, rond("drapeau", "Projets", "nos-projets"), rond("bilan", "Bilan", "notre-bilan"), rond("cible", "Objectifs", "nos-objectifs"), rond("enfant", "Enfants", "enfants")));
 }
 function vueFamille() {
@@ -954,6 +962,7 @@ function vueEntreprise() {
 
 // ---------- affichage ----------
 const VUES = { plus: vuePlus, famille: vueFamille, entreprise: vueEntreprise, rapport: vueFamille, "objectifs-famille": vueFamille, declarations: vueDeclarations, objectifs: vueObjectifs, comptes: vueComptes, compte: vueCompte, vision: vueVision, bilans: vueBilans, priorites: vuePriorites };
+let adresseVue;
 function afficher() {
   viderSaisies();
   const [demande, detail] = location.hash.slice(1).split("/");
@@ -961,6 +970,9 @@ function afficher() {
   const cle = document.activeElement?.dataset?.cle, y = scrollY;
   vivants = [];
   $("#vue").replaceChildren(...[VUES[nom](detail)].flat());
+  // L'entrée animée ne joue qu'en changeant de page, jamais après une simple modification.
+  $("#vue").classList.toggle("entree", adresseVue !== location.hash);
+  adresseVue = location.hash;
   const volet = { famille: "#famille", rapport: "#famille", "objectifs-famille": "#famille", entreprise: "#entreprise" }[nom] ?? "#declarations";
   $("#avatar").textContent = (donnees.prenom ?? "").slice(0, 1).toUpperCase();
   const actif = { compte: "comptes", rapport: "famille", "objectifs-famille": "famille" }[nom] ?? nom;
